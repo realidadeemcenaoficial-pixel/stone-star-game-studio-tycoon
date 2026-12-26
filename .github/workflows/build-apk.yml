@@ -1,4 +1,4 @@
-name: Gerar APK Android
+name: Gerar Stone Star V1 - Release
 
 on:
   workflow_dispatch:
@@ -45,15 +45,52 @@ jobs:
           p.write_text(s, encoding="utf-8")
           PY
 
-      - name: Gerar APK de teste
+      - name: Preparar assinatura do APK Release
+        env:
+          KEYSTORE_BASE64: ${{ secrets.SIGNING_KEY_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.SIGNING_STORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.SIGNING_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.SIGNING_KEY_PASSWORD }}
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ] || [ -z "$KEYSTORE_PASSWORD" ] || [ -z "$KEY_ALIAS" ] || [ -z "$KEY_PASSWORD" ]; then
+            echo "Configure os 4 Secrets de assinatura no GitHub antes de compilar o Release."
+            exit 1
+          fi
+          echo "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/stone-star-release.jks"
+          export KEYSTORE_PATH="$RUNNER_TEMP/stone-star-release.jks"
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("android/app/build.gradle")
+          s = p.read_text(encoding="utf-8")
+          signing = """
+              signingConfigs {
+                  release {
+                      storeFile file(System.getenv("KEYSTORE_PATH"))
+                      storePassword System.getenv("KEYSTORE_PASSWORD")
+                      keyAlias System.getenv("KEY_ALIAS")
+                      keyPassword System.getenv("KEY_PASSWORD")
+                  }
+              }
+          """
+          if "signingConfigs {" not in s:
+              s = s.replace("    buildTypes {", signing + "\n    buildTypes {", 1)
+          s = s.replace("    release {", "    release {\n            signingConfig signingConfigs.release", 1)
+          p.write_text(s, encoding="utf-8")
+          PY
+          echo "KEYSTORE_PATH=$KEYSTORE_PATH" >> "$GITHUB_ENV"
+          echo "KEYSTORE_PASSWORD=$KEYSTORE_PASSWORD" >> "$GITHUB_ENV"
+          echo "KEY_ALIAS=$KEY_ALIAS" >> "$GITHUB_ENV"
+          echo "KEY_PASSWORD=$KEY_PASSWORD" >> "$GITHUB_ENV"
+
+      - name: Compilar Stone Star V1 - Release
         run: |
           cd android
           chmod +x gradlew
-          ./gradlew assembleDebug
+          ./gradlew assembleRelease
 
-      - name: Disponibilizar APK
+      - name: Disponibilizar APK Release assinado
         uses: actions/upload-artifact@v4
         with:
-          name: stone-star-apk
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          name: stone-star-v1-release
+          path: android/app/build/outputs/apk/release/*.apk
           if-no-files-found: error
