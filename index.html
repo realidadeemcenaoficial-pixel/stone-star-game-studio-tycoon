@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Game Studio Tycoon — Stone Star</title>
+<meta name="claude:search" content="Jogo de gerenciamento de estúdio de games em português. Contrate equipe, crie e melhore jogos no laboratório, dispute com uma rival e passeie por uma cidade 3D. Estilo tycoon com escritório em pixel art.">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;800&family=Silkscreen:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;color-scheme:dark;--bg:#17132b;--panel:#241e42;--line:#453a73;--gold:#ffd166;--mint:#6ee7b7;--text:#f6f3ff;--mut:#b8b0d8;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+*{box-sizing:inherit}body{margin:0 auto;max-width:720px;padding:12px;background:var(--bg);color:var(--text);font:500 14px Nunito,system-ui,sans-serif}
+h1,h2,.logo{font-family:Silkscreen,monospace}h1{font-size:22px}h2{font-size:15px;margin:4px 0 8px}.logo{color:var(--gold);font-size:22px}p,small{color:var(--mut)}
+button{font:800 13px Nunito,system-ui,sans-serif;color:var(--text);background:#342b60;border:0;border-bottom:3px solid #16112e;border-radius:10px;padding:10px;cursor:pointer}button:active{transform:translateY(2px)}button:disabled{opacity:.4}.gold{background:var(--gold);color:#2b1d05;border-color:#a87b1d}
+input,select{width:100%;margin:5px 0;padding:11px;border-radius:9px;border:1px solid var(--line);background:#120f24;color:var(--text);font:inherit}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:8px 0}.stats div,.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px}.stats b{display:block;color:var(--gold);font-size:14px}.card{margin:9px 0;padding:12px}
+.row{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.row>button{flex:1 1 40%}
+.bar{height:9px;background:#120f24;border-radius:9px;overflow:hidden;margin:6px 0}.bar i{display:block;height:100%;background:var(--mint);transition:width .5s}
+canvas{display:block;width:100%;border-radius:10px}#office{image-rendering:pixelated}
+#town{height:52vh;min-height:320px;position:relative;border-radius:12px;overflow:hidden;touch-action:none}#town canvas{height:100%}
+#near{position:absolute;left:8px;top:8px;background:#120f24dd;padding:7px 10px;border-radius:9px}
+.pad{position:absolute;left:10px;bottom:10px;display:grid;grid-template-columns:repeat(3,46px);grid-auto-rows:46px;gap:4px}.pad button{touch-action:none;user-select:none;background:#120f24bb}
+.hide{display:none!important}#modal{position:fixed;inset:0;background:#08060fd9;display:grid;place-items:center;padding:16px;z-index:5;text-align:center}#modal .card{max-width:380px;width:100%}
+#toast{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));max-width:420px;margin:auto;background:var(--mint);color:#08271b;font-weight:800;padding:11px;border-radius:11px;text-align:center;z-index:6;pointer-events:none}
+.fx{position:fixed;top:0;width:8px;height:12px;z-index:7;pointer-events:none;animation:fall 1.8s ease-in forwards}@keyframes fall{to{transform:translateY(100vh) rotate(720deg)}}
+@media(prefers-reduced-motion:reduce){.fx{display:none}}
+#tabs{position:fixed;left:0;right:0;bottom:0;max-width:720px;margin:auto;flex-wrap:nowrap;gap:4px;padding:8px 8px calc(8px + env(safe-area-inset-bottom,0px));background:#0f0c1f;border-top:3px solid var(--gold);z-index:4}#tabs>button{flex:1;padding:12px 2px}#tabs>.on{background:var(--gold);color:#2b1d05}
+body{padding-bottom:90px}#toast{bottom:calc(84px + env(safe-area-inset-bottom,0px))}.card,.stats div{border-radius:4px;border-width:2px;box-shadow:3px 3px 0 #0b0917}button{border-radius:4px}
+body{padding:8px 8px 20px 72px}
+#tabs{left:max(0px,calc(50% - 360px));right:auto;top:0;bottom:0;width:64px;margin:0;flex-direction:column;justify-content:center;gap:8px;border-top:0;border-right:3px solid var(--gold);padding:env(safe-area-inset-top,0px) 4px env(safe-area-inset-bottom,0px)}#tabs>button{flex:none;padding:9px 0;font-size:11px}
+#stats{position:sticky;top:env(safe-area-inset-top,0px);z-index:3;background:#0f0c1f;border:2px solid var(--line);padding:8px}.top{display:flex;justify-content:space-between;gap:6px}.top small{display:block}.y{color:var(--gold)}
+.race{display:flex;height:9px;margin-top:6px}.race i:first-child{background:var(--mint)}.race i:last-child{background:#ef476f}
+#speed>button{flex:1}.seg i{background:repeating-linear-gradient(90deg,var(--mint) 0 10px,transparent 10px 13px)}#now{background:#1f7a55;padding:14px;text-align:left}#toast{left:76px;bottom:12px}
+body{background:radial-gradient(circle at 50% -10%,#4b3a8f,#17132b 55%) fixed}h1,h2,.logo{text-shadow:3px 3px 0 #000a}.logo{font-size:28px;text-align:center;background:linear-gradient(#fff1b8,#ff9f1c);-webkit-background-clip:text;color:transparent;text-shadow:none}
+button{background:linear-gradient(#54489a,#342b60);box-shadow:inset 0 1px 0 #fff3}.gold{background:linear-gradient(#ffe29a,#f4a32a)}#now{background:linear-gradient(#2fae7a,#17694a)}.card{background:linear-gradient(160deg,#312860,#1d1838)}#office{border:3px solid var(--gold);box-shadow:0 0 28px #ffd16655}#tabs>button.on{background:var(--gold)}#tabs{overflow-y:auto;gap:5px}.keys>button{flex:1 1 20%;font-size:24px}
+textarea{width:100%}
+</style>
+</head>
+<body>
+<div class="logo" id="brand">STONE STAR</div>
+<div id="setup" class="card">
+<canvas id="hero" width="480" height="200"></canvas>
+<h1>Da garagem ao Jogo do Ano</h1>
+<p>Venda seu carro, monte seu estúdio e crie o Jogo do Ano.</p>
+<div id="slots"></div><textarea id="code" class="hide" rows="4" aria-label="Código do save"></textarea><div class="row"><button id="load" class="hide">Carregar este código</button></div>
+<div id="form" class="hide"><input id="me" maxlength="10" placeholder="Seu nome (você é o primeiro dev)" aria-label="Seu nome">
+<input id="company" maxlength="26" value="Stone Star" aria-label="Nome da empresa">
+<select id="diff" aria-label="Dificuldade"><option value="0">😊 Fácil: $ 12.000, rival lento</option><option value="1" selected>🙂 Normal: $ 8.000</option><option value="2">🔥 Difícil: $ 5.000, rival rápido</option></select><div class="row"><button class="gold" id="sell">🚗 Vender o carro e começar</button></div></div>
+</div>
+<div id="game" class="hide">
+<div id="stats"></div><div class="row" id="speed"><button data-s="0" class="gold">⏸</button><button data-s="1">▶ 1x</button><button data-s="2">⏩ 2x</button></div>
+<div class="row" id="tabs"><button class="on" data-t="officeV">🏠<br>Estúdio</button><button data-t="teamV">👥<br>Equipe</button><button data-t="projV">🎮<br>Jogos</button><button data-t="labV">🧪<br>Lab</button><button data-t="cityV">🌆<br>Cidade</button><button data-t="muralV">🏆<br>Mural</button><button data-t="ownV" id="ownTab" class="hide">👑<br>Dono</button></div>
+<div id="officeV"><canvas id="office" width="480" height="350"></canvas><div class="card" id="prog"></div><div class="row"><button id="now"></button></div><div class="card" id="goal"></div></div>
+<div id="teamV" class="hide"><h2>Sua equipe e estrutura</h2><div class="row" id="actions"></div></div>
+<div id="projV" class="hide">
+<div class="card"><h2>Criar novo jogo</h2><p id="trend"></p>
+<input id="gname" maxlength="30" placeholder="Nome do seu jogo"><select id="genre"></select>
+<select id="size"><option value="0">Indie — $ 500 (1 PC)</option><option value="1">Médio — $ 2.500 (4 PCs, 2 devs)</option><option value="2">Superprodução — $ 9.000 (10 PCs, 4 devs)</option></select>
+<div class="row"><button class="gold" id="start">Iniciar desenvolvimento</button></div></div>
+<div id="projects"></div></div>
+<div id="labV" class="hide"><h2>Laboratório de jogos</h2><div id="lab"></div></div>
+<div id="cityV" class="hide"><div id="town"><div id="near"></div><div class="pad"><span></span><button data-m="0,-1">▲</button><span></span><button data-m="-1,0">◀</button><button data-m="0,1">▼</button><button data-m="1,0">▶</button></div></div>
+<p>Pegue as moedas douradas. Lanches são na lanchonete roxa e café no prédio laranja.</p><div class="row" id="food"></div></div>
+<div id="muralV" class="hide"><h2>Mural dos campeões</h2><div id="mural"></div></div>
+<div id="ownV" class="hide"><h2>Painel do dono</h2><div id="own"></div></div>
+<div class="row"><button class="gold" id="next">⏭ Próximo dia</button><button id="job">🛠 Fazer um bico</button></div>
+<div class="card"><h2>Diário</h2><div id="log"></div></div>
+<div class="row"><button id="reset">💾 Salvar e voltar aos saves</button></div>
+</div>
+<div id="modal" class="hide"><div class="card"><h2 id="mt"></h2><p id="mx"></p><button class="gold" id="ok">Continuar</button> <button id="alt" class="hide"></button></div></div>
+<div id="toast" class="hide"></div>
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script>
+const $=i=>document.getElementById(i);let KEY='stoneStarSlot1';
+const DF=[{n:'Fácil',m:12000,sal:.6,riv:.6,sc:.6,ven:1.3},{n:'Normal',m:8000,sal:1,riv:1,sc:0,ven:1},{n:'Difícil',m:5000,sal:1.6,riv:1.5,sc:-.6,ven:.75}];
+const read=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},write=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const GEN=['Mundo aberto urbano','Aventura de faroeste','Aventura escolar','Corrida arcade','Aventura e exploração'],TECH=['🎨 Gráficos','🕹️ Jogabilidade','📖 História','🎵 Som'];
+const OFF=['Garagem','Escritório','Estúdio profissional','Sede Stone Star'],CAP=[3,4,5,6],UP=[2000,6000,18000];
+const PR=[['Grátis',2.5,.06],['Justo',1,.25],['Premium',.4,.7]],num=n=>Math.floor(n).toLocaleString('pt-BR'),SAL=()=>Math.max(0,S.employees-1-S.vol)*60*DF[S.diff].sal;
+let S={started:false,company:'Stone Star',money:0,rep:0,energy:100,day:1,office:0,computers:0,employees:0,snacks:0,projects:[],released:0,hits:[],goals:0,best:0,log:[],gpus:0,users:0,price:1,power:0,rival:0,won:0,tech:[0,0,0,0],vol:0,me:'',sent:0,diff:1};
+['stoneStarV2','stoneStarLab','stoneStarSave'].forEach(k=>{const v=read(k),n=[1,2,3].find(n=>!read('stoneStarSlot'+n));if(v&&v.started&&n&&!read(k+':ok')){write('stoneStarSlot'+n,v);write(k+':ok',1)}});
+const GOALS=[['Monte uma equipe de 3 pessoas',()=>S.employees>=3,300],['Lance seu primeiro jogo',()=>S.released>0,800],['Alcance 10.000 jogadores',()=>S.users>=10000,2000],['Consiga nota 8 ou mais',()=>S.best>=8,2000],['Conquiste a sede própria',()=>S.office>=3,5000],['Ganhe o Jogo do Ano (fama 100)',()=>S.power>=100,20000]];
+const fmt=n=>'$ '+Math.floor(n).toLocaleString('pt-BR'),esc=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+const trend=()=>GEN[Math.floor(S.day/7)%5];
+let ac,tt,view='officeV';
+function beep(f=520){try{ac=ac||new AudioContext();const o=ac.createOscillator(),g=ac.createGain();o.type='square';o.frequency.value=f;g.gain.setValueAtTime(.05,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+.15);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+.15)}catch(e){}}
+function toast(t){$('toast').textContent=t;$('toast').classList.remove('hide');clearTimeout(tt);tt=setTimeout(()=>$('toast').classList.add('hide'),2200)}
+function log(t){S.log.unshift('Dia '+S.day+': '+t);S.log.length=Math.min(S.log.length,8)}
+function modal(t,m){$('mt').textContent=t;$('mx').textContent=m;$('ok').textContent='Continuar';$('ok').onclick=()=>$('modal').classList.add('hide');$('alt').classList.add('hide');$('modal').classList.remove('hide')}
+function party(){for(let i=0;i<50;i++){const d=document.createElement('i');d.className='fx';d.style.cssText=`left:${Math.random()*100}%;background:hsl(${Math.random()*360} 90% 65%);animation-delay:${Math.random()*.5}s`;document.body.append(d);setTimeout(()=>d.remove(),2500)}[523,659,784].forEach((f,i)=>setTimeout(()=>beep(f),i*120))}
+function btn(box,text,fn,off){const b=document.createElement('button');b.textContent=text;b.disabled=off;b.onclick=fn;box.append(b)}
+function pay(c){if(S.money<c){toast('Falta dinheiro: '+fmt(c));return false}S.money-=c;beep();return true}
+function update(){
+ const g=GOALS[S.goals];if(g&&g[1]()){S.goals++;S.money+=g[2];log('Meta cumprida: '+g[0]+' (+'+fmt(g[2])+')');toast('🏆 Meta cumprida! +'+fmt(g[2]));party();return update()}
+ $('brand').textContent=S.company.toUpperCase();
+ const net=S.users*PR[S.price][2]-SAL();
+ $('stats').innerHTML=`<div class="top"><b>${esc(S.company)}<small>Dia ${S.day}</small></b><b class="y">${fmt(S.money)}<small>${net<0?'−':'+'}${fmt(Math.abs(net))}/dia</small></b><b>👥 ${num(S.users)}<small>⚡ ${Math.round(S.energy)}</small></b></div><div class="race"><i style="flex:${S.power+1}"></i><i style="flex:${S.rival+1}"></i></div><small>Você ${Math.floor(S.power)} × ${Math.floor(S.rival)} NimbusPlay</small>`;
+ const open=S.projects.filter(j=>j.progress<100),j=open[0],done=S.projects.find(j=>j.progress>=100);
+ if(j){const v=(15+S.employees*10)*(.4+S.energy*.006)*(1+S.gpus*.06)/[1,2,4][j.size||0]/open.length;$('prog').innerHTML=`<b>Criando ${esc(j.name)}</b><br><small>${Math.floor(j.progress)}%, faltam uns ${Math.ceil((100-j.progress)/v)} dias</small><div class="bar seg"><i style="width:${j.progress}%"></i></div>`}else $('prog').innerHTML='<small>Nenhum jogo em produção.</small>';
+ const tip=!S.employees?['Contrate seu primeiro dev','teamV']:done?['Publique '+done.name,'projV']:!S.gpus?['Compre um PC para a equipe','teamV']:!j?['Crie um novo jogo','projV']:S.energy<30?['Equipe cansada: tome um café','cityV']:['Melhore seus jogos no laboratório','labV'];
+ $('now').textContent='Agora: '+tip[0]+' ›';$('now').onclick=()=>document.querySelector('[data-t="'+tip[1]+'"]').click();
+ $('goal').innerHTML=`<b>${OFF[S.office]}</b><p>Equipe ${S.employees}/${CAP[S.office]}, PCs ${S.gpus}/${CAP[S.office]*4}, ⭐ ${S.rep}</p><p>${GOALS[S.goals]?'🎯 '+GOALS[S.goals][0]+', prêmio '+fmt(GOALS[S.goals][2]):'🏆 Todas as metas cumpridas!'}</p><small>Preço dos seus jogos</small><select id="price">${PR.map((p,i)=>`<option value="${i}"${i==S.price?' selected':''}>${p[0]}</option>`).join('')}</select><small>Receita ${fmt(S.users*PR[S.price][2])} e salários ${fmt(SAL())} por dia</small>`;
+ $('price').onchange=e=>{S.price=+e.target.value;update()};
+ const a=$('actions');a.innerHTML='';if(!S.vol)btn(a,'🤝 Chamar Bia e Leo (grátis)',offer);btn(a,'👩‍💻 Contratar dev $ 900',()=>{if(pay(900)){S.employees++;log('Novo dev na equipe.');update()}},S.employees+(S.vol?0:2)>=CAP[S.office]);
+ const gc=800+S.gpus*200;btn(a,'🖥️ PC usado '+fmt(gc),()=>{if(pay(gc)){S.gpus++;log('Novo PC no estúdio.');update()}},S.gpus>=CAP[S.office]*4);
+ if(S.office<3)btn(a,'🏢 Ampliar estúdio '+fmt(UP[S.office]),()=>{if(pay(UP[S.office])){S.office++;log('Agora você tem: '+OFF[S.office]+'.');party();update()}});
+ $('trend').textContent='🔥 Em alta nesta semana: '+trend();
+ const p=$('projects');p.innerHTML='';
+ S.projects.forEach((j,i)=>{const d=document.createElement('div');d.className='card';d.innerHTML=`<b>${esc(j.name)}</b><br><small>${esc(j.genre)}</small><div class="bar"><i style="width:${j.progress}%"></i></div>${Math.floor(j.progress)}%`;if(j.progress>=100){const r=document.createElement('div');r.className='row';btn(r,'🚀 Publicar jogo',()=>release(i));d.append(r)}p.append(d)});
+ if(S.hits.length)p.insertAdjacentHTML('beforeend','<div class="card"><h2>Seus lançamentos</h2>'+S.hits.map(h=>`<p>${esc(h.name)}: nota ${h.score}</p>`).join('')+'</div>');
+ const L=$('lab');L.innerHTML='<p>Pesquisas aumentam a nota dos próximos jogos. Atualizações melhoram os já lançados.</p>';
+ const card=(h,v,label,fn,off)=>{const d=document.createElement('div');d.className='card';d.innerHTML=h+`<div class="bar"><i style="width:${v}%"></i></div><div class="row"></div>`;btn(d.lastChild,label,fn,off);L.append(d)};
+ TECH.forEach((n,i)=>{const l=S.tech[i],c=600*(l+1);card(`<b>${n}</b> nível ${l}/10`,l*10,l<10?'🔬 Pesquisar '+fmt(c):'Nível máximo',()=>{if(pay(c)){S.tech[i]++;log(n+' subiu para o nível '+S.tech[i]+'.');update()}},l>=10)});
+ S.hits.forEach(h=>{const u=h.ups||0,c=500*(u+1);card(`<b>${esc(h.name)}</b> nota ${h.score}, versão 1.${u}`,h.score*10,u<3?'🛠️ Lançar atualização '+fmt(c):'Versão final',()=>{if(pay(c)){h.ups=u+1;h.score=Math.min(10,Math.round((h.score+.4)*10)/10);S.users+=h.score*200;S.best=Math.max(S.best,h.score);S.energy=Math.max(0,S.energy-8);toast('Os jogadores voltaram!');update()}},u>=3)});
+ const f=$('food');f.innerHTML='';
+ btn(f,'🥪 Comprar lanche $ 15',()=>food('lanche',15,()=>S.snacks++));
+ btn(f,'🍔 Comer lanche ('+S.snacks+')',()=>{S.snacks--;S.energy=Math.min(100,S.energy+20);beep(700);update()},!S.snacks);
+ btn(f,'🍕 Lanche da equipe '+fmt(15*S.employees),()=>food('lanche',15*S.employees,()=>S.energy=Math.min(100,S.energy+25)));
+ btn(f,'☕ Café com a equipe $ 80',()=>food('cafe',80,()=>S.energy=Math.min(100,S.energy+40)));
+ mural();$('log').innerHTML=S.log.map(t=>'<p>'+esc(t)+'</p>').join('');
+ try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
+}
+function food(place,c,fn){if(near!==place)return toast(place==='cafe'?'Vá até o café laranja':'Vá até a lanchonete roxa');if(pay(c)){fn();toast('Delícia!');update()}}
+function release(i){const j=S.projects[i],s=j.size||0,hot=j.genre===trend();
+ const score=Math.round(Math.max(1,Math.min(10,3+DF[S.diff].sc+(j.q||60)/35+S.tech.reduce((a,b)=>a+b)*.1+S.employees*.3+(hot?1:0)+Math.random()*2-.5))*10)/10;
+ const q=(score/6)**2,now=Math.floor([600,3000,12000][s]*q),novos=[800,6000,20000][s]*q*(hot?1.3:1)*PR[S.price][1]*DF[S.diff].ven;
+ S.money+=now;S.users+=novos;S.power=Math.min(100,Math.max(S.power,score*[3,6,10][s])+[1,3,6][s]);S.rep=Math.max(0,S.rep+Math.round((score-5)*(s+1)));S.best=Math.max(S.best,score);S.released++;
+ S.hits.unshift({name:j.name,score});S.hits.length=Math.min(S.hits.length,6);S.projects.splice(i,1);
+ log(j.name+' lançado com nota '+score+'.');modal('Nota da crítica: '+score,(score>=8?'Sucesso absoluto! ':score>=6?'O público gostou. ':'A crítica foi dura. ')+j.name+' trouxe '+num(novos)+' jogadores.');if(score>=7)party();if(S.power>=100&&!S.won){S.won=1;party();modal('📰 Extra! Extra!',S.company+' ganha o Jogo do Ano no dia '+S.day+'. Vera Prado pede uma reunião.')}update()}
+$('start').onclick=()=>{const name=$('gname').value.trim(),s=+$('size').value,need=[1,2,4][s],g=[1,4,10][s];
+ if(!name)return toast('Dê um nome ao jogo');if(S.employees<need)return toast('Precisa de '+need+' dev(s) na equipe');if(S.gpus<g)return toast('Precisa de '+g+' PC(s)');if(S.projects.length>=3)return toast('Máximo de 3 projetos');
+ if(pay([500,2500,9000][s])){S.projects.push({name,genre:$('genre').value,size:s,progress:0,q:0,d:0});$('gname').value='';log('Começou: '+name+'.');update()}};
+$('next').onclick=()=>{S.day++;const open=S.projects.filter(p=>p.progress<100);
+ open.forEach(p=>{p.progress=Math.min(100,p.progress+(15+S.employees*10)*(.4+S.energy*.006)*(1+S.gpus*.06)/[1,2,4][p.size||0]/open.length);p.d=(p.d||0)+1;p.q=(p.q||0)+(S.energy-(p.q||0))/p.d});
+ S.energy=Math.max(0,Math.min(100,S.energy+(open.length?-9:15)));
+ const sales=S.users*PR[S.price][2];S.users*=.97;
+ S.money=Math.max(0,S.money+sales-SAL());
+ S.rival=Math.min(100,S.rival+(.4+Math.random()*.6)*DF[S.diff].riv);
+ if(S.day%10===0)log('Vera Prado: “Chama isso de jogo? Que fofo.”');
+ if(S.rival>=100&&!S.won){S.won=2;modal('📰 NimbusPlay levou o Jogo do Ano','Vera Prado subiu ao palco. Você pode continuar crescendo ou recomeçar para a revanche.')}
+ else if(S.users>500&&Math.random()<.15)crisis();
+ if(S.day%7===0)log('Nova tendência: '+trend()+'.');coins.forEach(c=>c.visible=true);beep(330);update()};
+function crisis(){const C=[['🔥 Servidores derretendo','Pagar refrigeração $ 1.500',1500,'Aguentar e perder 25% dos jogadores',()=>S.users*=.75],['😵 Equipe esgotada','Pagar bônus $ 1.000',1000,'Cobrar mais e perder 35 de energia',()=>S.energy=Math.max(0,S.energy-35)],['🕵️ Seu jogo vazou','Contratar segurança $ 2.000',2000,'Abafar e perder reputação',()=>{S.rep=Math.max(0,S.rep-5);S.users*=.85}]],c=C[Math.random()*3|0];
+ modal(c[0],'Sua empresa está em crise. O que você faz?');$('ok').textContent=c[1];$('alt').textContent=c[3];$('alt').classList.remove('hide');
+ $('ok').onclick=()=>{if(!pay(c[2]))return;close();update()};$('alt').onclick=()=>{c[4]();close();update()}}
+function close(){$('modal').classList.add('hide')}
+$('job').onclick=()=>{if(S.energy<15)return toast('Sem energia. Avance o dia ou coma algo');S.energy-=15;S.money+=180;beep();toast('+$ 180');update()};
+
+
+function show(){$('setup').classList.add('hide');$('game').classList.remove('hide');update()}
+$('sell').onclick=()=>{S.company=$('company').value.trim()||'Stone Star';S.started=true;S.diff=+$('diff').value;S.money=DF[S.diff].m;log('Você vendeu o carro e fundou '+S.company+'.');S.employees=1;S.gpus=1;S.me=$('me').value.trim()||'Você';beep();show();offer()};
+$('genre').innerHTML=GEN.map(g=>'<option>'+g+'</option>').join('');
+document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{const t=b.dataset.t;if(t==='cityV'&&!S.employees)return toast('Contrate um dev para cuidar do estúdio');view=t;document.querySelectorAll('[data-t]').forEach(e=>e.classList.toggle('on',e===b));['officeV','teamV','projV','labV','cityV','muralV','ownV'].forEach(v=>$(v).classList.toggle('hide',v!==t));if(t==='cityV')town();beep()});
+const x=$('office').getContext('2d'),R=(c,a,b,w,h)=>{x.fillStyle=c;x.fillRect(a,b,w,h)};
+const P=(i,j,z=0)=>[240+(i-j)*28,112+(i+j)*14-z];
+function poly(c,a){x.fillStyle=c;x.beginPath();a.forEach((p,k)=>k?x.lineTo(...p):x.moveTo(...p));x.fill()}
+function cube(i,j,w,d,h,c,z=0){const A=(a,b,u)=>P(i+a,j+b,z+u);poly(c,[A(0,d,0),A(w,d,0),A(w,d,h),A(0,d,h)]);poly(c,[A(w,0,0),A(w,d,0),A(w,d,h),A(w,0,h)]);poly('#0004',[A(w,0,0),A(w,d,0),A(w,d,h),A(w,0,h)]);poly(c,[A(0,0,h),A(w,0,h),A(w,d,h),A(0,d,h)]);poly('#fff3',[A(0,0,h),A(w,0,h),A(w,d,h),A(0,d,h)])}
+function office(t){requestAnimationFrame(office);if(view!=='officeV'||!S.started)return;const L=S.office;
+ R('#120f24',0,0,480,350);
+ poly(['#8d6e63','#7986cb','#4db6ac','#7e57c2'][L],[P(0,0),P(0,8),P(0,8,92),P(0,0,92)]);poly(['#a1887f','#9fa8da','#80cbc4','#9575cd'][L],[P(0,0),P(8,0),P(8,0,92),P(0,0,92)]);
+ for(let i=0;i<8;i++)for(let j=0;j<8;j++)poly((i+j)%2?['#6d5446','#b08968','#4a5078','#352d5c'][L]:['#77604f','#bc9777','#545a85','#3f366b'][L],[P(i,j),P(i+1,j),P(i+1,j+1),P(i,j+1)]);
+ for(let k=0;k<=L;k++){const a=1+k*1.7;poly('#ffd166',[P(0,a,35),P(0,a+1.2,35),P(0,a+1.2,72),P(0,a,72)])}
+ x.save();x.transform(1,.5,0,1,...P(1,0,62));x.fillStyle='#17132b';x.fillRect(0,-18,170,30);x.fillStyle='#ffd166';x.font='bold 15px monospace';x.fillText('★ '+S.company.toUpperCase().slice(0,15),8,2);x.restore();
+ const it=[],tags=[];
+ for(let k=0;k<CAP[L];k++){const i=.8+(k%3)*2.4,j=1.8+Math.floor(k/3)*2.8,b=Math.floor(t/300+k)%2*2;
+  if(k<S.employees)it.push([i+j-.1,()=>{const c=['#ef476f','#06d6a0','#118ab2','#ffd166','#ff9f1c','#8338ec'][k];cube(i+.4,j-.7,.6,.4,30,c);cube(i+.48,j-.68,.45,.35,14,'#e0ad83',30+b);cube(i+.48,j-.68,.45,.35,5,'#38291f',44+b);const n=!k?S.me:S.vol&&k<3?['Bia','Leo'][k-1]:'';tags.push([n,P(i+.7,j-.5,66),k]);if((Math.floor(t/900)+k*2)%5==0)tags.push(['</>',P(i+1,j-.5,84),k+1])}]);
+  it.push([i+j+1,()=>{cube(i,j,1.5,.8,18,'#a9714b');cube(i+.4,j+.2,.7,.12,20,'#222244',18);cube(i+.48,j+.33,.54,.02,13,Math.floor(t/500+k)%3?'#6ee7b7':'#8fd3f4',21)}])}
+ for(let k=0;k<S.gpus;k++){const i=.3+(k%12)*.62,j=6.6+Math.floor(k/12)*.7;it.push([i+j,()=>{cube(i,j,.4,.5,26,'#2b2650');cube(i+.1,j+.5,.2,.02,4,(Math.floor(t/200)+k)%3?'#6ee7b7':'#ef476f',16)}])}
+ it.push([8,()=>{cube(7.2,.3,.5,.5,14,'#9c5b34');cube(7.1,.2,.7,.7,26,'#3c9459',14)}]);
+ if(L>=3)it.push([11,()=>{x.fillStyle='#ffd166';x.font='54px serif';x.fillText('★',P(6,5)[0]-22,P(6,5,30)[1]+Math.sin(t/400)*5)}]);
+ it.sort((a,b)=>a[0]-b[0]).forEach(a=>a[1]());
+ x.font='bold 13px monospace';x.textAlign='center';tags.forEach(([n,q,k])=>{x.fillStyle='#000a';x.fillText(n,q[0]+1,q[1]+1);x.fillStyle=k?'#fff':'#ffd166';x.fillText(n,...q)});x.textAlign='left';
+ for(let s=1;s<16;s++)for(const q of [P(0,s/2,88-s%2*4),P(s/2,0,88-s%2*4)])R(['#ff5d73','#ffd166','#6ee7b7','#7cc6fe'][(s+Math.floor(t/400))%4],q[0]-2,q[1],5,6);
+ const c=P(4+Math.sin(t/2500)*3,7.9);R('#222',c[0]-9,c[1]-10,18,9);R('#222',c[0]+5,c[1]-18,10,10);R('#222',c[0]-13,c[1]-19,4,11);R('#6ee7b7',c[0]+8,c[1]-15,2,2)}
+let near='rua',sc,cam,ren,me,limbs=[],coins=[],npcs=[],mv=[0,0],keys={},last=0;
+const SPOTS=[[-13,-12,'MERCADO',0xd9825b,'mercado'],[13,-12,'SEU LAB',0x5b8bd9,'estudio'],[-13,13,'CASAS',0xc9a45c,'casas'],[13,13,'LANCHONETE',0xa86fc4,'lanche'],[0,24,'CAFÉ',0xe8943a,'cafe']];
+function box(w,h,d,c,a,b,z,p=sc){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshLambertMaterial({color:c}));m.position.set(a,b,z);p.add(m);return m}
+function person(c){const g=new THREE.Group();box(.55,.75,.3,c,0,1.05,0,g);box(.36,.38,.34,0xe0ad83,0,1.63,0,g);box(.38,.12,.36,0x38291f,0,1.86,0,g);g.limbs=[];
+ [[-.37,1.38,c],[.37,1.38,c],[.16,.68,0x26364c],[-.16,.68,0x26364c]].forEach(([a,y,col])=>{const l=new THREE.Group();l.position.set(a,y,0);box(.18,.65,.2,col,0,-.32,0,l);g.add(l);g.limbs.push(l)});sc.add(g);return g}
+function sign(text,a,y,z){const c=document.createElement('canvas');c.width=256;c.height=64;const k=c.getContext('2d');k.fillStyle='#17132b';k.fillRect(0,0,256,64);k.fillStyle='#ffd166';k.font='bold 30px sans-serif';k.textAlign='center';k.fillText(text,128,43);const s=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c)}));s.position.set(a,y,z);s.scale.set(5,1.25,1);sc.add(s)}
+function town(){if(ren)return;if(!window.THREE){$('near').textContent='O 3D não carregou. Verifique a conexão.';return}
+ sc=new THREE.Scene();sc.background=new THREE.Color(0x9bd4e4);sc.fog=new THREE.Fog(0x9bd4e4,25,65);cam=new THREE.PerspectiveCamera(60,1,.1,100);
+ try{ren=new THREE.WebGLRenderer({powerPreference:'low-power'})}catch(e){$('near').textContent='Este aparelho não abriu o 3D.';return}
+ $('town').prepend(ren.domElement);sc.add(new THREE.HemisphereLight(0xffffff,0x61735b,2.4));
+ box(80,.2,80,0x7bbf6a,0,-.12,0);box(7,.03,70,0x5d6675,0,.01,0);box(70,.03,7,0x5d6675,0,.02,0);
+ for(let i=-30;i<=30;i+=5){box(.16,.04,1.8,0xffe28a,0,.05,i);box(1.8,.04,.16,0xffe28a,i,.06,0)}
+ SPOTS.forEach(([a,z,n,c])=>{box(8,3,6,c,a,1.5,z);box(8.4,.4,6.4,0x3a2f55,a,3.2,z);for(const d of [-2.4,2.4])box(1.4,1,.1,0xbfeaf5,a+d,1.7,z-3.02),box(1.4,1,.1,0xbfeaf5,a+d,1.7,z+3.02);box(1.1,1.7,6.1,0x573c2b,a,.85,z);sign(n,a,4.4,z)});
+ for(let i=0;i<28;i++){const a=(i%2?1:-1)*(24+i%3*3),z=-30+Math.floor(i/2)*4.5;box(.3,1.2,.3,0x805331,a,.6,z);const m=new THREE.Mesh(new THREE.ConeGeometry(1,2,6),new THREE.MeshLambertMaterial({color:0x2f8f55}));m.position.set(a,2.1,z);sc.add(m)}
+ [[0,-8],[0,-20],[8,0],[-8,0],[20,0],[-20,0],[0,12],[7,19],[-7,-22],[20,20]].forEach(([a,z])=>{const m=new THREE.Mesh(new THREE.CylinderGeometry(.4,.4,.12,12),new THREE.MeshLambertMaterial({color:0xffd166,emissive:0x996600}));m.rotation.x=Math.PI/2;m.position.set(a,.8,z);sc.add(m);coins.push(m)});
+ for(let i=0;i<4;i++){const n=person([0xef476f,0x06d6a0,0x118ab2,0x8338ec][i]);n.off=i*1.7;npcs.push(n)}
+ me=person(0x315b9b);me.position.set(0,0,4);requestAnimationFrame(walk)}
+const hit=(a,z)=>SPOTS.some(s=>Math.abs(a-s[0])<4.4&&Math.abs(z-s[1])<3.4);
+function swing(p,a){p.limbs.forEach((l,i)=>l.rotation.x=(i%2?-a:a))}
+function walk(now){requestAnimationFrame(walk);const dt=Math.min((now-last)/1000||0,.05);last=now;if(view!=='cityV')return;
+ const w=$('town').clientWidth,h=$('town').clientHeight;if(ren.domElement.width!==w){ren.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
+ let a=mv[0]+!!(keys.ArrowRight||keys.d)-!!(keys.ArrowLeft||keys.a),z=mv[1]+!!(keys.ArrowDown||keys.s)-!!(keys.ArrowUp||keys.w);const n=Math.hypot(a,z);
+ if(n){const p=me.position,nx=Math.max(-32,Math.min(32,p.x+a/n*6*dt)),nz=Math.max(-32,Math.min(32,p.z+z/n*6*dt));if(!hit(nx,p.z))p.x=nx;if(!hit(p.x,nz))p.z=nz;me.rotation.y=Math.atan2(a,z)}
+ swing(me,n?Math.sin(now/90)*.7:0);
+ npcs.forEach((q,i)=>{const t=now/3000+q.off,d=i<2?1:-1;q.position.set(i%2?Math.sin(t)*18:d*4.2,0,i%2?d*4.2:Math.sin(t)*18);q.rotation.y=(i%2?Math.PI/2:0)+(Math.cos(t)<0?Math.PI:0);swing(q,Math.sin(now/150+i)*.5)});
+ coins.forEach(c=>{c.rotation.z+=dt*3;if(c.visible&&Math.hypot(c.position.x-me.position.x,c.position.z-me.position.z)<1){c.visible=false;S.money+=25;beep(990);toast('🪙 +$ 25');update()}});
+ const s=SPOTS.find(s=>Math.abs(me.position.x-s[0])<6&&Math.abs(me.position.z-s[1])<5);near=s?s[4]:'rua';$('near').textContent=s?'📍 '+s[2]:'Explore a cidade';
+ cam.position.lerp(new THREE.Vector3(me.position.x,6,me.position.z+9),.08);cam.lookAt(me.position.x,1,me.position.z);ren.render(sc,cam)}
+document.querySelectorAll('[data-m]').forEach(b=>{b.onpointerdown=e=>{e.preventDefault();b.setPointerCapture(e.pointerId);mv=b.dataset.m.split(',').map(Number)};b.onpointerup=b.onpointercancel=b.onlostpointercapture=()=>mv=[0,0]});
+onkeydown=e=>keys[e.key]=true;onkeyup=e=>keys[e.key]=false;
+function offer(){modal('🚪 Tem gente na porta!','Bia (artista) e Leo (programador): “A gente adora ajudar quem está começando. Trabalhamos de graça e trazemos nossos notebooks.”');
+ $('ok').textContent='Aceitar a ajuda dos dois';$('alt').textContent='Agora não';$('alt').classList.remove('hide');$('alt').onclick=close;
+ $('ok').onclick=()=>{S.vol=2;S.employees+=2;S.gpus+=2;log('Bia e Leo entraram na equipe de graça.');close();party();update()}}
+let db=null,uid=null,owner=false,champs=[],typed='',open_=false;
+const gravar=()=>db.doc('champs/'+uid).set({name:S.me,company:S.company,day:S.day,diff:S.diff}).then(()=>toast('Seu nome está no mural!')).catch(()=>toast('Sem permissão para gravar no mural'));
+function mural(){const m=$('mural'),local=read('stoneStarChamps')||[],id=KEY+S.company;
+ if(S.power>=100&&!local.some(c=>c.id===id)){local.push({id,name:S.me,company:S.company,day:S.day,diff:S.diff});write('stoneStarChamps',local)}
+ const list=[...(db?champs:local)].sort((a,b)=>a.day-b.day);
+ m.innerHTML=list.length?list.map((c,i)=>`<div class="card">${['🥇','🥈','🥉'][i]||'🏅'} <b>${esc(c.name)}</b> (${esc(c.company)}) zerou no dia ${Number(c.day)}, ${(DF[c.diff]||DF[1]).n}</div>`).join(''):'<p>Ninguém zerou ainda. Ganhe o Jogo do Ano para estrear o mural.</p>';
+ if(db&&uid&&S.power>=100){btn(m,'✍️ Gravar meu nome',gravar);if(!S.sent){S.sent=1;gravar()}}
+ if(owner)panel()}
+function panel(){const o=$('own');o.innerHTML='';
+ if(!open_){o.innerHTML='<p>Digite a sua senha de símbolos.</p><h1>'+('●'.repeat(typed.length)||'…')+'</h1><div class="row keys"></div>';
+  [...'☾♜✿⚓♞☂✦♣☀⚔♫☘'].forEach(k=>btn(o.lastChild,k,async()=>{typed+=k;if(typed.length==6){const d=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('stone|'+typed));open_=[...new Uint8Array(d)].map(v=>v.toString(16).padStart(2,'0')).join('')==='5ca5187583d942b4888aefc5decc2ecbb5f9154bbe680bef3f2fc98accded7a5';typed='';if(!open_)toast('Senha errada')}panel()}));return}
+ btn(o,'💰 +$ 10.000',()=>{S.money+=10000;update()});btn(o,'⚡ Energia cheia',()=>{S.energy=100;update()});btn(o,'⭐ +10 de fama',()=>{S.power=Math.min(100,S.power+10);update()});
+ champs.forEach(c=>btn(o,'🗑️ Apagar '+c.name+' do mural',()=>db.doc('champs/'+c.id).delete().catch(()=>toast('Não deu para apagar'))))}
+(async()=>{if(!window.claude){owner=true;$('ownTab').classList.remove('hide');return}const u=await claude.use('user');owner=!!(await u?.isOwner());uid=u?await u.id():null;db=await claude.use('db');if(owner)$('ownTab').classList.remove('hide');
+ if(db)db.collection('champs').onSnapshot(s=>{champs=s.docs.map(d=>({...d.data(),id:d.id}));mural()},()=>{});if(S.started)mural()})();
+const hx=$('hero').getContext('2d'),B=(c,a,b,w,h)=>{hx.fillStyle=c;hx.fillRect(a,b,w,h)};
+(function hero(t=0){requestAnimationFrame(hero);if(S.started&&$('setup').classList.contains('hide'))return;B('#0d1033',0,0,480,200);for(let i=0;i<50;i++)B((i+Math.floor(t/500))%7?'#8f9ae0':'#fff',i*97%480,i*53%110,2,2);
+ B('#fff4c2',400,24,30,30);for(let i=0;i<5;i++){B('#2a2458',i*105-10,110-i%2*20,80,100);B('#ffd166',i*105+10,130,12,14)}
+ B('#7a4b8f',150,80,180,110);for(let i=0;i<10;i++)B('#e85d75',140+i*10,80-i*5,200-i*20,6);B('#ffcf7a',175,105,130,85);B('#8b5a3c',200,160,80,8);B('#38291f',225,118,24,10);B('#e0ad83',227,126,20,18);B('#3a86ff',220,144,34,18);B(Math.floor(t/300)%2?'#6ee7b7':'#7cc6fe',252,140,26,18);B('#1b1538',0,190,480,10)})();
+let spd=0,acc=0;document.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{spd=+b.dataset.s;acc=0;document.querySelectorAll('[data-s]').forEach(e=>e.classList.toggle('gold',e===b))});
+setInterval(()=>{if(!spd||!S.started||document.hidden||!$('modal').classList.contains('hide'))return;if(++acc>=(spd>1?2:4)){acc=0;$('next').click()}},1000);
+const showCode=v=>{$('code').value=v;$('code').classList.remove('hide')};
+function menu(){const box=$('slots');box.innerHTML='';[1,2,3].forEach(n=>{const k='stoneStarSlot'+n,v=read(k),d=document.createElement('div');d.className='card';
+ d.innerHTML=(v?`<b>Save ${n}: ${esc(v.company)}</b><br><small>Dia ${Number(v.day)}, ${(DF[v.diff]||DF[1]).n}, ${fmt(v.money)}</small>`:`<b>Save ${n}</b> <small>vazio</small>`)+'<div class="row"></div>';const row=d.lastChild;
+ if(v){btn(row,'▶ Continuar',()=>{KEY=k;Object.assign(S,v);show()});
+  btn(row,'📋 Copiar código',()=>{const c=btoa(unescape(encodeURIComponent(JSON.stringify(v))));showCode(c);$('code').select();navigator.clipboard?.writeText(c).then(()=>toast('Código copiado'),()=>toast('Copie o texto da caixa'))});
+  btn(row,'🗑️ Apagar',e=>{const b=e.target;if(b.dataset.sure){localStorage.removeItem(k);menu()}else{b.dataset.sure=1;b.textContent='Toque de novo'}})}
+ else{btn(row,'✨ Novo jogo',()=>{KEY=k;const last=read('stoneStarSlot1')||read('stoneStarSlot2')||read('stoneStarSlot3');if(last){$('me').value=last.me||'';$('company').value=last.company}$('slots').classList.add('hide');$('form').classList.remove('hide')});
+  btn(row,'📥 Colar save',()=>{showCode('');$('load').classList.remove('hide');$('load').onclick=()=>{try{const s=JSON.parse(decodeURIComponent(escape(atob($('code').value.trim()))),(a,b)=>typeof b==='string'?b.replace(/[<>"]/g,''):b);if(!s.started)throw 0;write(k,s);$('code').classList.add('hide');$('load').classList.add('hide');menu();toast('Save carregado')}catch(e){toast('Código inválido')}}})}
+ box.append(d)})}
+$('reset').onclick=()=>{update();location.reload()};
+requestAnimationFrame(office);menu();
+</script>
+</body>
+</html>
