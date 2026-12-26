@@ -1,4 +1,4 @@
-name: Gerar Stone Star V1 - APK Instalável
+name: Gerar StoneStar V1 - APK Instalável
 
 on:
   workflow_dispatch:
@@ -21,15 +21,27 @@ jobs:
           distribution: temurin
           java-version: 21
 
-      - name: Preparar o aplicativo web
+      - name: Validar imagem do ícone
+        run: |
+          if [ ! -f assets/icon.png ]; then
+            echo "Imagem não encontrada: assets/icon.png"
+            echo "Envie o ícone quadrado do StoneStar para essa pasta com esse nome."
+            exit 1
+          fi
+
+      - name: Preparar o aplicativo web e Android
         run: |
           npm init -y
-          npm install @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7 three@0.160.0
+          npm install @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7 @capacitor/assets three@0.160.0
           mkdir -p www
           sed 's#https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js#three.min.js#' index.html > www/index.html
           cp node_modules/three/build/three.min.js www/three.min.js
-          npx cap init "Stone Star" com.stonestar.tycoon --web-dir www
+          npx cap init "StoneStar" com.stonestar.tycoon --web-dir www
           npx cap add android
+
+      - name: Gerar ícones Android do StoneStar
+        run: |
+          npx capacitor-assets generate --android
 
       - name: Travar orientação horizontal
         run: |
@@ -59,7 +71,7 @@ jobs:
           p.write_text(s, encoding="utf-8")
           PY
 
-      - name: Compilar Stone Star V1 - Release
+      - name: Compilar StoneStar V1 - Release
         run: |
           cd android
           chmod +x gradlew
@@ -68,6 +80,6 @@ jobs:
       - name: Disponibilizar APK instalável
         uses: actions/upload-artifact@v4
         with:
-          name: stone-star-v1-release
+          name: stonestar-v1-release
           path: android/app/build/outputs/apk/release/*.apk
           if-no-files-found: error
