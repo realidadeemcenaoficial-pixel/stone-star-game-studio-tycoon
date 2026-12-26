@@ -41,7 +41,7 @@ jobs:
           if marker not in s:
               raise SystemExit("Não foi possível localizar a Activity principal no Manifest.")
           if "android:screenOrientation=" not in s:
-              s = s.replace(marker, marker + '\\n            android:screenOrientation="landscape"', 1)
+              s = s.replace(marker, marker + chr(10) + '            android:screenOrientation="landscape"', 1)
           p.write_text(s, encoding="utf-8")
           PY
 
