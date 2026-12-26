@@ -12,6 +12,8 @@ const rivalsSeed = [
  ['Obsidian Lab','Ícaro Mendes',98,12000000]
 ];
 const personalities=['Criativo','Metódico','Colaborativo','Competitivo','Tranquilo','Visionário'];
+OFF.push('Torre StoneStar','Centro de Pesquisa','Campus Tecnológico','Complexo Global','Distrito Corporativo','Império StoneStar');
+CAP.push(8,10,12,16,20,28);UP.push(50000,120000,300000,750000,1800000,5000000);
 const $x=id=>document.getElementById(id);
 const money=n=>'$ '+Math.floor(n||0).toLocaleString('pt-BR');
 function migrate(){
