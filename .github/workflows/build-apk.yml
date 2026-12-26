@@ -1,4 +1,4 @@
-name: Gerar Stone Star V1 - APK de Teste
+name: Gerar Stone Star V1 - APK Instalável
 
 on:
   workflow_dispatch:
@@ -45,15 +45,29 @@ jobs:
           p.write_text(s, encoding="utf-8")
           PY
 
-      - name: Compilar Stone Star V1 - Debug
+      - name: Assinar variante Release com chave de instalação
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("android/app/build.gradle")
+          s = p.read_text(encoding="utf-8")
+          marker = "    release {"
+          if marker not in s:
+              raise SystemExit("Não foi possível localizar buildTypes.release em build.gradle.")
+          if "signingConfig signingConfigs.debug" not in s:
+              s = s.replace(marker, marker + "\\n            signingConfig signingConfigs.debug", 1)
+          p.write_text(s, encoding="utf-8")
+          PY
+
+      - name: Compilar Stone Star V1 - Release
         run: |
           cd android
           chmod +x gradlew
-          ./gradlew assembleDebug
+          ./gradlew assembleRelease
 
-      - name: Disponibilizar APK de teste
+      - name: Disponibilizar APK instalável
         uses: actions/upload-artifact@v4
         with:
-          name: stone-star-v1-debug
-          path: android/app/build/outputs/apk/debug/*.apk
+          name: stone-star-v1-release
+          path: android/app/build/outputs/apk/release/*.apk
           if-no-files-found: error
