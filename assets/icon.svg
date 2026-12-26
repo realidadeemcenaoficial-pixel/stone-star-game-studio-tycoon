@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+<defs>
+  <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#10151c"/><stop offset=".55" stop-color="#252b32"/><stop offset="1" stop-color="#080b10"/></linearGradient>
+  <linearGradient id="gold" x1="0" y1="0" x2="0.9" y2="1"><stop stop-color="#fff0b0"/><stop offset=".35" stop-color="#d8ad52"/><stop offset=".72" stop-color="#9c6d25"/><stop offset="1" stop-color="#f4d98a"/></linearGradient>
+  <radialGradient id="glow"><stop stop-color="#b98b3e" stop-opacity=".3"/><stop offset="1" stop-color="#b98b3e" stop-opacity="0"/></radialGradient>
+  <filter id="shadow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="12"/></filter>
+</defs>
+<rect width="1024" height="1024" rx="180" fill="url(#bg)"/>
+<circle cx="512" cy="390" r="350" fill="url(#glow)"/>
+<path d="M512 118 576 302 770 302 613 417 673 606 512 491 351 606 411 417 254 302 448 302Z" fill="#000" opacity=".5" filter="url(#shadow)"/>
+<path d="M512 132 574 310 762 310 610 420 668 602 512 490 356 602 414 420 262 310 450 310Z" fill="url(#gold)" stroke="#f8e5ad" stroke-width="9" stroke-linejoin="round"/>
+<path d="M512 190 553 326 695 326 580 409 624 548 512 464 400 548 444 409 329 326 471 326Z" fill="#222831" opacity=".92"/>
+<path d="M512 216 546 338 674 338 570 414 610 538 512 463 414 538 454 414 350 338 478 338Z" fill="url(#gold)" opacity=".96"/>
+<path d="M180 700H844" stroke="url(#gold)" stroke-width="7" opacity=".9"/>
+<text x="512" y="800" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="104" font-weight="800" letter-spacing="3" fill="url(#gold)">STONESTAR</text>
+<text x="512" y="872" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="38" font-weight="600" letter-spacing="10" fill="#e6e1d6">GAME STUDIO</text>
+</svg>
