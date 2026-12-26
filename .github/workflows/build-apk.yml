@@ -21,23 +21,19 @@ jobs:
           distribution: temurin
           java-version: 21
 
-      - name: Validar imagem do ícone
-        run: |
-          if [ ! -f assets/icon.png ]; then
-            echo "Imagem não encontrada: assets/icon.png"
-            echo "Envie o ícone quadrado do StoneStar para essa pasta com esse nome."
-            exit 1
-          fi
-
       - name: Preparar o aplicativo web e Android
         run: |
           npm init -y
-          npm install @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7 @capacitor/assets three@0.160.0
+          npm install @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7 @capacitor/assets sharp three@0.160.0
           mkdir -p www
           sed 's#https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js#three.min.js#' index.html > www/index.html
           cp node_modules/three/build/three.min.js www/three.min.js
           npx cap init "StoneStar" com.stonestar.tycoon --web-dir www
           npx cap add android
+
+      - name: Preparar imagem do ícone StoneStar
+        run: |
+          node -e "require('sharp')('assets/icon.svg').resize(1024,1024).png().toFile('assets/icon.png')"
 
       - name: Gerar ícones Android do StoneStar
         run: |
