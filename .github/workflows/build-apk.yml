@@ -55,7 +55,7 @@ jobs:
           if marker not in s:
               raise SystemExit("Não foi possível localizar buildTypes.release em build.gradle.")
           if "signingConfig signingConfigs.debug" not in s:
-              s = s.replace(marker, marker + "\\n            signingConfig signingConfigs.debug", 1)
+              s = s.replace(marker, marker + chr(10) + "            signingConfig signingConfigs.debug", 1)
           p.write_text(s, encoding="utf-8")
           PY
 
