@@ -21,6 +21,9 @@ jobs:
           distribution: temurin
           java-version: 21
 
+      - name: Validar sintaxe do módulo de expansão
+        run: node --check assets/expansion.js
+
       - name: Preparar o aplicativo web e Android
         run: |
           npm init -y
