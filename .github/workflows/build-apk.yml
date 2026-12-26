@@ -28,6 +28,7 @@ jobs:
           mkdir -p www
           sed 's#https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js#three.min.js#' index.html > www/index.html
           cp node_modules/three/build/three.min.js www/three.min.js
+          cp -r assets www/assets
           npx cap init "StoneStar" com.stonestar.tycoon --web-dir www
           npx cap add android
 
