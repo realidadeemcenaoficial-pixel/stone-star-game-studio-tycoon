@@ -24,12 +24,24 @@ jobs:
       - name: Baixar o repositório
         uses: actions/checkout@v4
 
+      - name: Configurar Rust e WebAssembly
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+
+      - name: Instalar wasm-pack
+        run: cargo install wasm-pack --locked
+
+      - name: Testar e compilar o núcleo WASM
+        run: |
+          cargo test --manifest-path rust-engine/Cargo.toml
+          mkdir -p _site/wasm
+          wasm-pack build rust-engine --target web --release --out-dir ../_site/wasm
+
       - name: Preparar site estático
         run: |
-          mkdir -p _site
           cp index.html _site/
           cp -R assets _site/assets
-          if [ -d wasm ]; then cp -R wasm _site/wasm; fi
           touch _site/.nojekyll
 
       - name: Configurar GitHub Pages
