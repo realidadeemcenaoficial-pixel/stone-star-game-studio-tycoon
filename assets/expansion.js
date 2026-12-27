@@ -111,7 +111,12 @@ function hook(){
  const oldNext=$x('next').onclick;$x('next').onclick=function(){if(oldNext)oldNext();dailyExpansion();update()};
  const oldStart=$x('start').onclick;$x('start').onclick=function(){if(oldStart)oldStart();const p=S.projects[S.projects.length-1];if(p){p.tier=+$x('project-tier').value;p.focus=[...S.exp.focus]}};
  const oldRelease=release;release=function(i){const p=S.projects[i];if(p){p.q=(p.q||60)+(p.focus||S.exp.focus).reduce((a,b)=>a+b,0)*.12+(p.tier||0)*.65}oldRelease(i)};
- const prevShow=show;show=function(){migrate();prevShow()};
+ const prevShow=show;show=function(){
+ migrate();
+ const elapsed=Math.floor((Date.now()-(S.exp.lastOffline||Date.now()))/86400000);
+ if(S.started&&elapsed>0){const days=Math.min(3,elapsed);for(let i=0;i<days;i++){S.day++;dailyExpansion()}log('Progresso offline recuperado: '+days+' dia(s).');}
+ prevShow();
+};
  document.querySelectorAll('[data-t]').forEach(b=>{const old=b.onclick;b.onclick=function(){if(old)old();if(b.dataset.t==='projV')buildProjectControls()}});
  if(S.started)update();
  const elapsed=Math.floor((Date.now()-(S.exp.lastOffline||Date.now()))/86400000);
