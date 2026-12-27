@@ -2,6 +2,9 @@ name: StoneStar Game Studio Tycoon V2 - APK Release
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - feature/stonestar-v2-hybrid-engine
 
 jobs:
   build-v2:
