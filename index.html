@@ -51,6 +51,49 @@ body.city-mode #town{width:100%;height:100%;min-height:0;flex:1}
 body.city-mode #near{top:calc(12px + env(safe-area-inset-top,0px));left:145px;max-width:55%;background:#101c28dd;color:white}
 @media(max-width:600px){#joystick{width:112px;height:112px;left:16px;bottom:18px}#stick{width:44px;height:44px}#cityHint{font-size:10px;max-width:42%;text-align:center}#empire{grid-template-columns:1fr}}
 
+
+/* STONESTAR V2 — interface inspirada no layout do AI Race Tycoon */
+body{max-width:none;width:100%;min-height:100vh;padding:0 0 18px 78px;margin:0;background:#101827;color:#f5f6f8;font-family:Nunito,system-ui,sans-serif}
+#brand{position:fixed;z-index:8;top:12px;left:94px;text-align:left;font-family:Silkscreen,monospace;font-size:clamp(20px,3vw,38px);letter-spacing:1px;background:linear-gradient(#fff0b5,#ffad31);-webkit-background-clip:text;color:transparent;text-shadow:3px 4px 0 #10121c;pointer-events:none}
+#setup{width:100%;max-width:none;min-height:100vh;margin:0;padding:105px 28px 26px 22px;border:0;border-radius:0;box-shadow:none;background:linear-gradient(115deg,#0e172b 0%,#182641 48%,#25304a 100%);display:grid;grid-template-columns:minmax(300px,.92fr) minmax(340px,1.08fr);grid-template-rows:auto auto auto 1fr;gap:10px 24px;align-content:center;position:relative;overflow:hidden}
+#setup:before{content:"DA GARAGEM AO JOGO DO ANO";position:absolute;top:62px;left:24px;color:#f4c66b;font:700 11px Nunito,sans-serif;letter-spacing:3px;text-shadow:0 2px 5px #000}
+#setup h1{grid-column:1;grid-row:1;margin:0;font-size:clamp(19px,3vw,30px);line-height:1.3;color:#ffd477;text-shadow:3px 3px 0 #16101c}
+#setup>p{grid-column:1;grid-row:2;margin:0 0 4px;font-size:clamp(13px,1.6vw,17px);color:#f2d8b5}
+#hero{grid-column:2;grid-row:1/5;width:100%;height:min(68vh,510px);min-height:300px;align-self:center;border:3px solid #d8aa52;border-radius:8px;box-shadow:0 0 0 5px #111a2c,0 18px 45px #0008;image-rendering:pixelated}
+#slots{grid-column:1;grid-row:3;align-self:start;display:grid;grid-template-columns:1fr;gap:8px;max-height:44vh;overflow:auto;padding:3px}
+#slots>.card{margin:0;background:linear-gradient(135deg,#18283d,#101a2c);border:2px solid #69bde1;box-shadow:0 4px 0 #080e18, inset 0 1px #ffffff25;padding:12px}
+#slots>.card:first-child{border-color:#53d39b}
+#slots .row{margin:8px 0 0}
+#slots button{min-height:38px;background:linear-gradient(#315b7a,#1a3852);border:1px solid #8acbe8;box-shadow:0 3px 0 #0b1723}
+#slots button:first-child{background:linear-gradient(#2e9c69,#176b4c);border-color:#8ff0bd}
+#form{grid-column:1;grid-row:4;align-self:start;background:#111c2ddd;border:2px solid #d5a64e;padding:12px}
+#menuActions{grid-column:1;grid-row:4;align-self:end;display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:10px}
+#menuActions button{min-height:42px;text-align:left;padding-left:13px;border:1px solid #8acbe8;background:linear-gradient(#315b7a,#1a3852);box-shadow:0 3px 0 #0b1723}
+#menuActions button.primary{background:linear-gradient(#2e9c69,#176b4c);border-color:#8ff0bd}
+#menuActions button.gold{background:linear-gradient(#e3b84d,#93611e);border-color:#ffe29a;color:#201707}
+#menuActions button.wide{grid-column:1/3}
+#setup #code,#setup #load{grid-column:1}
+#game{max-width:none;width:100%;min-height:100vh;margin:0;padding:0;position:relative;background:radial-gradient(ellipse at 55% 38%,#344a5d 0%,#1b2a3a 52%,#101923 100%)}
+#stats{position:fixed;top:8px;left:88px;right:205px;max-width:none;min-height:66px;padding:8px 12px;border:2px solid #78cce5;border-radius:3px;background:#101c2beF;box-shadow:0 5px 18px #0007;backdrop-filter:blur(6px)}
+#stats .top{align-items:center;gap:clamp(8px,2vw,28px)}#stats .top b{font-size:clamp(12px,1.4vw,17px);white-space:nowrap}#stats .top small{font-size:10px;color:#c8d8e2}
+#speed{position:fixed;z-index:9;top:9px;right:12px;width:185px;margin:0;padding:5px;display:flex;background:#101c2beF;border:2px solid #78cce5;gap:4px}#speed button{padding:9px 4px;font-size:12px}
+#tabs{position:fixed;z-index:8;left:0;top:0;bottom:0;width:72px;padding:75px 5px 12px;background:#111c2c;border-right:2px solid #73cbe4;box-shadow:5px 0 20px #0005;overflow-y:auto}
+#tabs>button{min-height:58px;font-size:10px;color:#e6f1f7;background:transparent;border:0;border-bottom:1px solid #456078;box-shadow:none;line-height:1.25}
+#tabs>button.on{background:linear-gradient(135deg,#277d9a,#17435b);border:1px solid #8be4f6;color:#fff;box-shadow:inset 0 0 14px #74ddff44}
+#officeV{margin:0 0 0 78px;min-height:100vh;padding:92px 18px 18px;position:relative;display:flex;flex-direction:column;justify-content:center;align-items:center;overflow:hidden}
+#office{width:min(100%,1250px);height:calc(100vh - 175px);min-height:340px;max-height:760px;object-fit:fill;border:3px solid #85c9df;border-radius:3px;background:#18283b;box-shadow:0 12px 34px #0008}
+#prog{position:fixed;z-index:7;left:92px;bottom:14px;width:min(48vw,560px);margin:0;padding:10px 14px;background:#101e2ceF;border:2px solid #5bb9d7;box-shadow:0 5px 16px #0008}
+#now{position:fixed;z-index:7;right:18px;bottom:14px;width:min(28vw,370px);min-height:68px;margin:0;border:2px solid #9af0c2;background:linear-gradient(#2caa76,#176a4a);text-align:left;padding:12px 16px;box-shadow:0 5px 16px #0008}
+#goal{position:fixed;z-index:6;right:18px;bottom:92px;width:min(28vw,370px);margin:0;background:#101e2ceF;border:1px solid #e0b454}
+#game>#teamV,#game>#projV,#game>#labV,#game>#cityV,#game>#muralV,#game>#ownV{margin:92px 18px 24px 94px;max-width:1500px;padding:8px;overflow:auto;max-height:calc(100vh - 115px)}
+#empire{grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))}
+#game>.row:not(#speed):not(#tabs){margin-left:94px;margin-right:18px}
+#game>.card{margin-left:94px;margin-right:18px}
+#toast{left:90px;bottom:12px}
+@media(max-width:760px){#setup{padding:90px 12px 16px;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}#hero{min-height:230px;height:48vh}#setup:before{top:58px}#stats{left:78px;right:8px;top:5px;padding:6px}#stats .top{gap:6px;flex-wrap:wrap}#speed{top:76px;right:8px;width:150px}#tabs{width:64px}#officeV{margin-left:64px;padding:122px 7px 100px}#office{height:calc(100vh - 230px);min-height:240px}#prog{left:72px;bottom:8px;width:calc(100vw - 84px);max-width:none}#now{right:8px;bottom:90px;width:min(42vw,220px);min-height:54px;font-size:11px}#goal{display:none}#game>#teamV,#game>#projV,#game>#labV,#game>#cityV,#game>#muralV,#game>#ownV{margin:130px 8px 15px 72px;max-height:calc(100vh - 145px)}#game>.row:not(#speed):not(#tabs),#game>.card{margin-left:72px;margin-right:8px}}
+@media(max-width:560px){#setup{display:flex;flex-direction:column;padding:76px 10px 14px;gap:8px}#setup:before{top:48px}#setup h1{font-size:18px}#hero{order:3;width:100%;height:30vh;min-height:155px}#setup>p{order:2}#slots{order:4;width:100%;max-height:27vh}#menuActions{order:5;width:100%;display:grid}#form{order:6;width:100%}#brand{left:76px;top:7px;font-size:22px}}
+body.city-mode #tabs,body.city-mode #stats,body.city-mode #speed{display:none!important}
+
 </style>
 </head>
 <body>
@@ -59,7 +102,7 @@ body.city-mode #near{top:calc(12px + env(safe-area-inset-top,0px));left:145px;ma
 <canvas id="hero" width="480" height="200"></canvas>
 <h1>Da garagem ao Jogo do Ano</h1>
 <p>Venda seu carro, monte seu estúdio e crie o Jogo do Ano.</p>
-<div id="slots"></div><textarea id="code" class="hide" rows="4" aria-label="Código do save"></textarea><div class="row"><button id="load" class="hide">Carregar este código</button></div>
+<div id="slots"></div><div id="menuActions"><button class="primary wide" id="menuContinue">▶ CONTINUAR</button><button id="menuNew">🏠 Novo jogo</button><button id="menuSaves">💾 Salvos</button><button class="gold" id="menuAlbum">🏆 Álbum</button><button id="menuSettings">⚙️ Configurações</button><button id="menuCredits">✦ Créditos</button></div><textarea id="code" class="hide" rows="4" aria-label="Código do save"></textarea><div class="row"><button id="load" class="hide">Carregar este código</button></div>
 <div id="form" class="hide"><input id="me" maxlength="10" placeholder="Seu nome (você é o primeiro dev)" aria-label="Seu nome">
 <input id="company" maxlength="26" value="Stone Star" aria-label="Nome da empresa">
 <select id="diff" aria-label="Dificuldade"><option value="0">😊 Fácil: $ 12.000, rival lento</option><option value="1" selected>🙂 Normal: $ 8.000</option><option value="2">🔥 Difícil: $ 5.000, rival rápido</option></select><div class="row"><button class="gold" id="sell">🚗 Vender o carro e começar</button></div></div>
@@ -269,5 +312,21 @@ $('reset').onclick=()=>{update();location.reload()};
 requestAnimationFrame(office);menu();
 </script>
 <script src="assets/expansion.js"></script>
+
+<script>
+(()=>{
+ const byId=id=>document.getElementById(id);
+ const run=()=>{
+  const slots=byId('slots');
+  byId('menuContinue').addEventListener('click',()=>{const b=[...slots.querySelectorAll('button')].find(x=>x.textContent.includes('Continuar'));if(b)b.click();else byId('menuNew').click()});
+  byId('menuNew').addEventListener('click',()=>{const b=[...slots.querySelectorAll('button')].find(x=>x.textContent.includes('Novo jogo'));if(b)b.click();else{slots.scrollIntoView({behavior:'smooth'});if(typeof toast==='function')toast('Os três espaços estão ocupados. Escolha um save para gerenciar.')}});
+  byId('menuSaves').addEventListener('click',()=>slots.scrollIntoView({behavior:'smooth',block:'center'}));
+  byId('menuAlbum').addEventListener('click',()=>{const all=[1,2,3].map(n=>{try{return JSON.parse(localStorage.getItem('stoneStarSlot'+n)||'null')}catch(e){return null}}).filter(Boolean);const titles=all.flatMap(s=>s.hits||[]).map(h=>h.name+' — nota '+h.score);if(typeof modal==='function')modal('Álbum StoneStar',titles.length?titles.join(' · '):'Seus jogos premiados e lançamentos aparecerão aqui. Comece uma carreira e publique seu primeiro jogo.');});
+  byId('menuSettings').addEventListener('click',()=>{byId('form').classList.toggle('hide');byId('form').scrollIntoView({behavior:'smooth',block:'center'});});
+  byId('menuCredits').addEventListener('click',()=>{if(typeof modal==='function')modal('Créditos','StoneStar: Game Studio Tycoon. Um jogo independente de gerenciamento de estúdio, criação de jogos e exploração de cidade 3D.');});
+ };
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',run,{once:true});else run();
+})();
+</script>
 </body>
 </html>
