@@ -29,10 +29,10 @@ jobs:
           import re
           from pathlib import Path
           html = Path("index.html").read_text(encoding="utf-8")
-          scripts = re.findall(r"<script(?:\\s[^>]*)?>(.*?)</script>", html, flags=re.S)
+          scripts = re.findall(r"<script(?:\s[^>]*)?>(.*?)</script>", html, flags=re.S)
           if not scripts:
               raise SystemExit("Nenhum script JavaScript incorporado foi encontrado.")
-          Path("/tmp/stonestar-inline-v2.js").write_text("\\n".join(scripts), encoding="utf-8")
+          Path("/tmp/stonestar-inline-v2.js").write_text("\n".join(scripts), encoding="utf-8")
           PY
           node --check /tmp/stonestar-inline-v2.js
 
@@ -56,8 +56,8 @@ jobs:
           s = p.read_text(encoding="utf-8")
           if "applicationId" not in s or "com.stonestar.tycoon" not in s:
               raise SystemExit("O applicationId original não foi preservado.")
-          s, n1 = re.subn(r"versionCode\\s+\\d+", "versionCode 2", s, count=1)
-          s, n2 = re.subn(r'versionName\\s+"[^"]+"', 'versionName "2.0"', s, count=1)
+          s, n1 = re.subn(r"versionCode\s+\d+", "versionCode 2", s, count=1)
+          s, n2 = re.subn(r'versionName\s+"[^"]+"', 'versionName "2.0"', s, count=1)
           if n1 != 1 or n2 != 1:
               raise SystemExit("Não foi possível atualizar versionCode/versionName.")
           p.write_text(s, encoding="utf-8")
