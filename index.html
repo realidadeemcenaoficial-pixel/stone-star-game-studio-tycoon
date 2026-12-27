@@ -269,7 +269,7 @@ if(joystick&&stick){
 }
 const lookSurface=$('town');
 lookSurface.addEventListener('pointerdown',e=>{if(e.target.closest('#joystick')||e.target.closest('#cityExit'))return;dragLook=true;lastPX=e.clientX;lastPY=e.clientY;lookSurface.setPointerCapture(e.pointerId)});
-lookSurface.addEventListener('pointermove',e=>{if(!dragLook)return;const dx=e.clientX-lastPX,dy=e.clientY-lastPY;lastPX=e.clientX;lastPY=e.clientY;camYaw-=dx*.006;camPitch=Math.max(-.15,Math.min(1.05,camPitch+dy*.004)});
+lookSurface.addEventListener('pointermove',e=>{if(!dragLook)return;const dx=e.clientX-lastPX,dy=e.clientY-lastPY;lastPX=e.clientX;lastPY=e.clientY;camYaw-=dx*.006;camPitch=Math.max(-.15,Math.min(1.05,camPitch+dy*.004));});
 ['pointerup','pointercancel','lostpointercapture'].forEach(n=>lookSurface.addEventListener(n,()=>dragLook=false));
 $('cityExit').onclick=()=>{document.body.classList.remove('city-mode');view='officeV';$('cityV').classList.add('hide');$('officeV').classList.remove('hide');document.querySelectorAll('[data-t]').forEach(b=>b.classList.toggle('on',b.dataset.t==='officeV'));if(document.fullscreenElement&&document.exitFullscreen)document.exitFullscreen().catch(()=>{});};
 onkeydown=e=>keys[e.key.toLowerCase()]=true;onkeyup=e=>keys[e.key.toLowerCase()]=false;
