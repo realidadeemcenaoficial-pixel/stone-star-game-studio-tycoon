@@ -1,30 +1,42 @@
-name: Gerar StoneStar V1 - APK Instalável
+name: StoneStar Game Studio Tycoon V2 - APK Release
 
 on:
   workflow_dispatch:
 
 jobs:
-  build:
+  build-v2:
+    name: Compilar StoneStar V2
     runs-on: ubuntu-latest
     steps:
-      - name: Baixar o projeto
+      - name: Checkout do projeto V2
         uses: actions/checkout@v4
 
-      - name: Configurar Node.js
+      - name: Configurar Node.js para V2
         uses: actions/setup-node@v4
         with:
           node-version: 22
 
-      - name: Configurar Java
-        uses: actions/setup-java@v4
+      - name: Configurar Java para V2
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: 21
 
-      - name: Validar sintaxe do módulo de expansão
-        run: node --check assets/expansion.js
+      - name: Validar JavaScript V2
+        run: |
+          node --check assets/expansion.js
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+          html = Path("index.html").read_text(encoding="utf-8")
+          scripts = re.findall(r"<script(?:\\s[^>]*)?>(.*?)</script>", html, flags=re.S)
+          if not scripts:
+              raise SystemExit("Nenhum script JavaScript incorporado foi encontrado.")
+          Path("/tmp/stonestar-inline-v2.js").write_text("\\n".join(scripts), encoding="utf-8")
+          PY
+          node --check /tmp/stonestar-inline-v2.js
 
-      - name: Preparar o aplicativo web e Android
+      - name: Preparar pacote Android V2
         run: |
           npm init -y
           npm install @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7 @capacitor/assets sharp three@0.160.0
@@ -35,15 +47,28 @@ jobs:
           npx cap init "StoneStar" com.stonestar.tycoon --web-dir www
           npx cap add android
 
-      - name: Preparar imagem do ícone StoneStar
+      - name: Configurar versão Android V2
+        run: |
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+          p = Path("android/app/build.gradle")
+          s = p.read_text(encoding="utf-8")
+          if "applicationId" not in s or "com.stonestar.tycoon" not in s:
+              raise SystemExit("O applicationId original não foi preservado.")
+          s, n1 = re.subn(r"versionCode\\s+\\d+", "versionCode 2", s, count=1)
+          s, n2 = re.subn(r'versionName\\s+"[^"]+"', 'versionName "2.0"', s, count=1)
+          if n1 != 1 or n2 != 1:
+              raise SystemExit("Não foi possível atualizar versionCode/versionName.")
+          p.write_text(s, encoding="utf-8")
+          PY
+
+      - name: Gerar ícone Android V2
         run: |
           node -e "require('sharp')('assets/icon.svg').resize(1024,1024).png().toFile('assets/icon.png')"
-
-      - name: Gerar ícones Android do StoneStar
-        run: |
           npx capacitor-assets generate --android
 
-      - name: Travar orientação horizontal
+      - name: Configurar orientação horizontal V2
         run: |
           python3 - <<'PY'
           from pathlib import Path
@@ -51,13 +76,13 @@ jobs:
           s = p.read_text(encoding="utf-8")
           marker = 'android:name=".MainActivity"'
           if marker not in s:
-              raise SystemExit("Não foi possível localizar a Activity principal no Manifest.")
+              raise SystemExit("Activity principal não encontrada no Manifest.")
           if "android:screenOrientation=" not in s:
               s = s.replace(marker, marker + chr(10) + '            android:screenOrientation="landscape"', 1)
           p.write_text(s, encoding="utf-8")
           PY
 
-      - name: Assinar variante Release com chave de instalação
+      - name: Configurar assinatura de instalação V2
         run: |
           python3 - <<'PY'
           from pathlib import Path
@@ -65,21 +90,26 @@ jobs:
           s = p.read_text(encoding="utf-8")
           marker = "    release {"
           if marker not in s:
-              raise SystemExit("Não foi possível localizar buildTypes.release em build.gradle.")
+              raise SystemExit("buildTypes.release não encontrado.")
           if "signingConfig signingConfigs.debug" not in s:
               s = s.replace(marker, marker + chr(10) + "            signingConfig signingConfigs.debug", 1)
           p.write_text(s, encoding="utf-8")
           PY
 
-      - name: Compilar StoneStar V1 - Release
+      - name: Compilar StoneStar V2 - Release
         run: |
           cd android
           chmod +x gradlew
           ./gradlew assembleRelease
 
-      - name: Disponibilizar APK instalável
+      - name: Renomear APK StoneStar V2
+        run: |
+          mkdir -p dist
+          cp android/app/build/outputs/apk/release/app-release.apk dist/StoneStar-Game-Studio-Tycoon-V2.apk
+
+      - name: Publicar artefato APK V2
         uses: actions/upload-artifact@v4
         with:
-          name: stonestar-v1-release
-          path: android/app/build/outputs/apk/release/*.apk
+          name: StoneStar-Game-Studio-Tycoon-V2
+          path: dist/StoneStar-Game-Studio-Tycoon-V2.apk
           if-no-files-found: error
