@@ -39,7 +39,17 @@
   }
   if(!document.hidden)requestAnimationFrame(sample);
  }
- function diagnostics(){return {fps:state.fps,memoryMB:state.memoryMB,battery:state.battery,batteryCharging:state.batteryCharging,wasmReady:state.ready,worker:!!state.worker,webgpu:!!navigator.gpu,errors:state.errors.slice(-3)};}
+ function diagnostics(){return {fps:state.fps,memoryMB:state.memoryMB,battery:state.battery,batteryCharging:state.batteryCharging,batterySupported:!!navigator.getBattery,wasmReady:state.ready,worker:!!state.worker,webgpu:!!navigator.gpu,errors:state.errors.slice(-3)};}
+ function installMonitor(){
+  if(document.getElementById('stonestar-perf'))return;
+  const box=document.createElement('aside');box.id='stonestar-perf';
+  box.style.cssText='position:fixed;right:8px;bottom:8px;z-index:50;font:12px system-ui;color:#eef;background:#101c2beF;border:1px solid #78cce5;border-radius:8px;padding:7px 9px;max-width:190px;box-shadow:0 3px 12px #0008';
+  box.innerHTML='<button type="button" id="stonestar-perf-toggle" style="padding:5px 8px">Desempenho ▾</button><div id="stonestar-perf-data" hidden style="padding-top:6px;line-height:1.6"></div>';
+  document.body.append(box);
+  box.querySelector('button').addEventListener('click',()=>{const p=box.querySelector('#stonestar-perf-data');p.hidden=!p.hidden;});
+  window.addEventListener('stonestar:performance',()=>{const d=diagnostics(),p=box.querySelector('#stonestar-perf-data');p.innerHTML='FPS: '+d.fps+'<br>Memória JS: '+(d.memoryMB===null?'não exposta':d.memoryMB+' MB')+'<br>Bateria: '+(d.batterySupported?(d.battery===null?'indisponível':d.battery+'%'+(d.batteryCharging?' · carregando':'')):'API não disponível')+'<br>Rust/WASM: '+(d.wasmReady?'ativo':'iniciando')+'<br>Web Worker: '+(d.worker?'ativo':'indisponível')+'<br>WebGPU: '+(d.webgpu?'disponível':'indisponível');});
+ }
+ installMonitor();
  if(!document.hidden)requestAnimationFrame(sample);
  document.addEventListener('visibilitychange',()=>{if(!document.hidden){frames=0;lastSample=performance.now();requestAnimationFrame(sample);}});
  if(navigator.getBattery){
