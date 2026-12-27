@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 420" role="img" aria-labelledby="t d">
+<title id="t">Captura da cidade 3D</title><desc id="d">Espaço reservado para uma captura real da cidade 3D Stone Star.</desc>
+<defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#345c80"/><stop offset="1" stop-color="#a5c6c8"/></linearGradient></defs>
+<rect width="960" height="420" fill="url(#sky)"/><circle cx="770" cy="92" r="42" fill="#ffd98a"/><path d="M0 278L140 180 255 260 390 155 520 265 660 170 810 265 960 190V420H0Z" fill="#426d62"/>
+<path d="M0 330L960 300V420H0Z" fill="#283b4a"/><path d="M420 420L510 302 610 300 720 420Z" fill="#596b70"/><path d="M470 420L540 312" stroke="#f6d58d" stroke-width="6" stroke-dasharray="20 18"/>
+<g fill="#263d55" stroke="#d8b66a" stroke-width="4"><rect x="90" y="210" width="112" height="116"/><rect x="225" y="230" width="96" height="96"/><rect x="690" y="214" width="122" height="108"/></g>
+<g fill="#b7e4e8"><rect x="110" y="232" width="24" height="26"/><rect x="154" y="232" width="24" height="26"/><rect x="246" y="250" width="22" height="24"/><rect x="280" y="250" width="22" height="24"/><rect x="716" y="238" width="26" height="26"/><rect x="760" y="238" width="26" height="26"/></g>
+<text x="480" y="380" text-anchor="middle" font-family="Arial,sans-serif" font-size="24" font-weight="700" fill="#fff">CAPTURA REAL DA CIDADE 3D EM BREVE</text></svg>

@@ -111,6 +111,23 @@ body.city-mode #tabs,body.city-mode #stats,body.city-mode #speed{display:none!im
 #game button:active{transform:translateY(3px);box-shadow:0 1px 0 #07121c,inset 0 1px #ffffff20}
 @media(max-width:760px){#office3d{height:calc(100vh - 230px);min-height:240px}}
 
+
+/* CONTROLES DA CIDADE — D-pad e movimento relativo à câmera */
+#dpad{position:absolute;z-index:23;left:16px;bottom:18px;width:154px;height:154px;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);gap:5px;touch-action:none;user-select:none}
+#dpad .dir{display:grid;place-items:center;padding:0;min-width:0;min-height:0;border:2px solid #d7f4ff;background:linear-gradient(145deg,#244b66ee,#102538ee);color:#fff;font-size:25px;font-weight:900;border-radius:9px;box-shadow:0 4px 0 #07121c,0 7px 14px #0008;touch-action:none;user-select:none;-webkit-user-select:none}
+#dpad .dir:active{transform:translateY(3px);background:#2d8db0;box-shadow:0 1px 0 #07121c}
+#dpad .up{grid-column:2;grid-row:1}#dpad .left{grid-column:1;grid-row:2}#dpad .right{grid-column:3;grid-row:2}#dpad .down{grid-column:2;grid-row:3}
+#joystick,#stick{display:none!important}
+#cityHint,#near{display:none!important}
+.city-exit{z-index:30;left:calc(12px + env(safe-area-inset-left,0px));top:calc(12px + env(safe-area-inset-top,0px));font-size:14px;padding:12px 16px;box-shadow:0 4px 0 #07121c,0 8px 20px #0008}
+body.city-mode #cityV:not(.hide){padding:0!important;overflow:hidden}
+body.city-mode #town{position:absolute;inset:0;width:100vw;height:100dvh;min-height:0;flex:none;border-radius:0;overflow:hidden;touch-action:none}
+body.city-mode #town canvas{position:absolute;inset:0;width:100%!important;height:100%!important}
+body.city-mode #dpad{left:calc(18px + env(safe-area-inset-left,0px));bottom:calc(18px + env(safe-area-inset-bottom,0px))}
+body.city-mode .city-exit{position:fixed}
+body.city-mode #cityHelp,body.city-mode #food{display:none!important}
+@media(max-width:600px){#dpad{width:144px;height:144px;left:12px;bottom:12px;gap:4px}#dpad .dir{font-size:23px}.city-exit{font-size:13px;padding:10px 13px}}
+
 </style>
 </head>
 <body>
@@ -136,7 +153,7 @@ body.city-mode #tabs,body.city-mode #stats,body.city-mode #speed{display:none!im
 <div class="row"><button class="gold" id="start">Iniciar desenvolvimento</button></div></div>
 <div id="projects"></div></div>
 <div id="labV" class="hide"><h2>Laboratório de jogos</h2><div id="lab"></div></div>
-<div id="cityV" class="hide"><button id="cityExit" class="city-exit">← Voltar ao estúdio</button><div id="town"><div id="near">Explore a cidade</div><div id="joystick" aria-label="Controle analógico"><div id="stick"></div></div><div id="cityHint">Arraste a tela para girar a câmera</div></div><p id="cityHelp">Use o analógico para caminhar. Arraste a área da cidade para olhar ao redor. WASD também funciona com teclado.</p><div class="row" id="food"></div></div>
+<div id="cityV" class="hide"><button id="cityExit" class="city-exit">← Voltar ao menu</button><div id="town"><div id="near" aria-live="polite">Explore a cidade</div><div id="dpad" aria-label="Setas direcionais para movimentar o personagem"><button class="dir up" data-dir="ArrowUp" aria-label="Andar para frente">▲</button><button class="dir left" data-dir="ArrowLeft" aria-label="Andar para a esquerda">◀</button><button class="dir down" data-dir="ArrowDown" aria-label="Andar para trás">▼</button><button class="dir right" data-dir="ArrowRight" aria-label="Andar para a direita">▶</button></div><div id="cityHint">Arraste a cidade para olhar ao redor</div></div><p id="cityHelp">Use as setas para caminhar. Arraste a tela para controlar a câmera.</p><div class="row" id="food"></div></div>
 <div id="muralV" class="hide"><h2>Mural dos campeões</h2><div id="mural"></div></div>
 <div id="ownV" class="hide"><h2>Painel do dono</h2><div id="own"></div></div>
 <div class="row"><button class="gold" id="next">⏭ Próximo dia</button><button id="job">🛠 Fazer um bico</button></div>
@@ -269,23 +286,43 @@ const hit=(a,z)=>SPOTS.some(s=>Math.abs(a-s[0])<4.4&&Math.abs(z-s[1])<3.4);
 function swing(p,a){p.limbs.forEach((l,i)=>l.rotation.x=(i%2?-a:a))}
 function walk(now){if(view!=='cityV'||document.hidden){setTimeout(()=>{if(view==='cityV'&&!document.hidden)requestAnimationFrame(walk)},300);return}requestAnimationFrame(walk);const dt=Math.min((now-last)/1000||0,.05);last=now;
  const w=$('town').clientWidth,h=$('town').clientHeight;if(ren.domElement.clientWidth!==w||ren.domElement.clientHeight!==h){ren.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
- let a=mv[0]+!!(keys.ArrowRight||keys.d)-!!(keys.ArrowLeft||keys.a),z=mv[1]+!!(keys.ArrowDown||keys.s)-!!(keys.ArrowUp||keys.w);const n=Math.hypot(a,z);
- if(n){const p=me.position,nx=Math.max(-32,Math.min(32,p.x+a/n*6*dt)),nz=Math.max(-32,Math.min(32,p.z+z/n*6*dt));if(!hit(nx,p.z))p.x=nx;if(!hit(p.x,nz))p.z=nz;me.rotation.y=Math.atan2(a,z)}
+ const right=Number(!!(keys.ArrowRight||keys.d))-Number(!!(keys.ArrowLeft||keys.a));
+ const forward=Number(!!(keys.ArrowUp||keys.w))-Number(!!(keys.ArrowDown||keys.s));
+ const inputLength=Math.hypot(right,forward),n=Math.min(1,inputLength);
+ if(n){
+  const r=right/Math.max(1,inputLength),f=forward/Math.max(1,inputLength);
+  // Movimento relativo à direção da câmera: cima sempre significa avançar para onde o personagem olha.
+  const dx=r*Math.cos(camYaw)-f*Math.sin(camYaw);
+  const dz=-r*Math.sin(camYaw)-f*Math.cos(camYaw);
+  const p=me.position,nx=Math.max(-32,Math.min(32,p.x+dx*6*dt)),nz=Math.max(-32,Math.min(32,p.z+dz*6*dt));
+  if(!hit(nx,p.z))p.x=nx;if(!hit(p.x,nz))p.z=nz;
+  me.rotation.y=Math.atan2(dx,dz);
+ }
  swing(me,n?Math.sin(now/90)*.7:0);
  npcs.forEach((q,i)=>{const t=now/3000+q.off,d=i<2?1:-1;q.position.set(i%2?Math.sin(t)*18:d*4.2,0,i%2?d*4.2:Math.sin(t)*18);q.rotation.y=(i%2?Math.PI/2:0)+(Math.cos(t)<0?Math.PI:0);swing(q,Math.sin(now/150+i)*.5)});
  coins.forEach(c=>{c.rotation.z+=dt*3;if(c.visible&&Math.hypot(c.position.x-me.position.x,c.position.z-me.position.z)<1){c.visible=false;S.money+=25;beep(990);toast('🪙 +$ 25');update()}});
  const s=SPOTS.find(s=>Math.abs(me.position.x-s[0])<6&&Math.abs(me.position.z-s[1])<5);near=s?s[4]:'rua';$('near').textContent=s?'📍 '+s[2]:'Explore a cidade';
  const distance=9,cp=Math.max(-.15,Math.min(1.05,camPitch)),horizontal=Math.cos(cp)*distance;const targetCam=new THREE.Vector3(me.position.x+Math.sin(camYaw)*horizontal,1.4+Math.sin(cp)*distance,me.position.z+Math.cos(camYaw)*horizontal);cam.position.lerp(targetCam,.12);cam.lookAt(me.position.x,1.2,me.position.z);ren.render(sc,cam)}
-const joystick=$('joystick'),stick=$('stick');
-if(joystick&&stick){
- const resetJoy=()=>{mv=[0,0];joyPointer=null;stick.style.transform='translate(0px,0px)'};
- joystick.addEventListener('pointerdown',e=>{e.preventDefault();joyPointer=e.pointerId;joystick.setPointerCapture(e.pointerId);moveJoy(e)});
- joystick.addEventListener('pointermove',e=>{if(e.pointerId===joyPointer)moveJoy(e)});
- joystick.addEventListener('pointerup',resetJoy);joystick.addEventListener('pointercancel',resetJoy);joystick.addEventListener('lostpointercapture',resetJoy);
- function moveJoy(e){const r=joystick.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,dx=e.clientX-cx,dy=e.clientY-cy,max=r.width*.34,len=Math.hypot(dx,dy)||1,k=Math.min(1,max/len),x=dx*k,y=dy*k;mv=[x/max,-y/max];stick.style.transform='translate('+x+'px,'+y+'px)'}
+const dpad=$('dpad');
+if(dpad){
+ const held=new Map();
+ const release=e=>{const key=held.get(e.pointerId);if(key){keys[key]=false;held.delete(e.pointerId)}};
+ dpad.querySelectorAll('[data-dir]').forEach(button=>{
+  button.addEventListener('pointerdown',e=>{
+   e.preventDefault();const key=button.dataset.dir;
+   held.set(e.pointerId,key);keys[key]=true;
+   try{button.setPointerCapture(e.pointerId)}catch(_){}
+  });
+  button.addEventListener('pointerup',release);
+  button.addEventListener('pointercancel',release);
+  button.addEventListener('lostpointercapture',release);
+  button.addEventListener('contextmenu',e=>e.preventDefault());
+ });
+ window.addEventListener('blur',()=>{held.forEach(key=>keys[key]=false);held.clear()});
+ document.addEventListener('visibilitychange',()=>{if(document.hidden){held.forEach(key=>keys[key]=false);held.clear()}});
 }
 const lookSurface=$('town');
-lookSurface.addEventListener('pointerdown',e=>{if(e.target.closest('#joystick')||e.target.closest('#cityExit'))return;dragLook=true;lastPX=e.clientX;lastPY=e.clientY;lookSurface.setPointerCapture(e.pointerId)});
+lookSurface.addEventListener('pointerdown',e=>{if(e.target.closest('#dpad')||e.target.closest('#cityExit'))return;dragLook=true;lastPX=e.clientX;lastPY=e.clientY;lookSurface.setPointerCapture(e.pointerId)});
 lookSurface.addEventListener('pointermove',e=>{if(!dragLook)return;const dx=e.clientX-lastPX,dy=e.clientY-lastPY;lastPX=e.clientX;lastPY=e.clientY;camYaw-=dx*.006;camPitch=Math.max(-.15,Math.min(1.05,camPitch+dy*.004));});
 ['pointerup','pointercancel','lostpointercapture'].forEach(n=>lookSurface.addEventListener(n,()=>dragLook=false));
 $('cityExit').onclick=()=>{document.body.classList.remove('city-mode');view='officeV';$('cityV').classList.add('hide');$('officeV').classList.remove('hide');document.querySelectorAll('[data-t]').forEach(b=>b.classList.toggle('on',b.dataset.t==='officeV'));if(document.fullscreenElement&&document.exitFullscreen)document.exitFullscreen().catch(()=>{});};
@@ -330,6 +367,7 @@ requestAnimationFrame(office);menu();
 </script>
 <script src="assets/expansion.js"></script>
 <script src="assets/platform.js"></script>
+<script src="assets/hybrid.js"></script>
 <script src="assets/office3d.js"></script>
 
 <script>
