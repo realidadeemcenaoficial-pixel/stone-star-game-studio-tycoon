@@ -22,3 +22,26 @@ pub fn estimate_daily_bill(kw: f64, price_per_kw: f64) -> f64 {
 pub fn frame_budget_ms(target_fps: f64) -> f64 {
     1000.0 / target_fps.clamp(1.0, 240.0)
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn energy_estimate_respects_efficiency() {
+        let base = estimate_energy_kw(4.0, 1.0, 2.0, 0.0, 0.0);
+        let efficient = estimate_energy_kw(4.0, 1.0, 2.0, 2.0, 1.0);
+        assert!(efficient < base);
+    }
+
+    #[test]
+    fn empty_team_has_zero_average_fatigue() {
+        assert_eq!(average_fatigue(&[]), 0.0);
+    }
+
+    #[test]
+    fn frame_budget_is_bounded() {
+        assert_eq!(frame_budget_ms(30.0), 1000.0 / 30.0);
+        assert_eq!(frame_budget_ms(0.0), 1000.0);
+    }
+}
