@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 420" role="img" aria-labelledby="t d">
+<title id="t">Captura do escritório 2D</title><desc id="d">Espaço reservado para uma captura real do escritório Stone Star.</desc>
+<defs><linearGradient id="g" x2="0" y2="1"><stop stop-color="#243d5b"/><stop offset="1" stop-color="#101a2c"/></linearGradient></defs>
+<rect width="960" height="420" fill="url(#g)"/><rect x="48" y="44" width="864" height="332" rx="12" fill="#17283b" stroke="#75c8e2" stroke-width="5"/>
+<rect x="88" y="92" width="220" height="160" rx="6" fill="#263c55" stroke="#d5aa59" stroke-width="4"/><rect x="122" y="124" width="150" height="94" fill="#0c1525"/><rect x="150" y="148" width="94" height="10" fill="#65d6a5"/><rect x="150" y="169" width="65" height="8" fill="#78cce5"/>
+<rect x="360" y="210" width="230" height="86" rx="8" fill="#8a5b3d"/><rect x="384" y="170" width="70" height="44" fill="#315b7a"/><rect x="470" y="170" width="70" height="44" fill="#315b7a"/>
+<rect x="650" y="104" width="190" height="190" rx="8" fill="#213d51" stroke="#65d6a5" stroke-width="4"/><rect x="680" y="132" width="130" height="74" fill="#101a2c"/>
+<text x="480" y="345" text-anchor="middle" font-family="Arial,sans-serif" font-size="24" font-weight="700" fill="#f6d58d">CAPTURA REAL DO ESCRITÓRIO EM BREVE</text></svg>
