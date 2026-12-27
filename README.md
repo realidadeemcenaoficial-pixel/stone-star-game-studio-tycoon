@@ -47,3 +47,18 @@ Projeto independente em desenvolvimento. Compatibilidade e desempenho podem vari
 ## Versão V2
 
 A V2 adiciona o modo Cidade em tela imersiva, joystick analógico virtual, câmera orbital por toque, gerenciamento de andares e módulos de expansão empresarial. A renderização Three.js permanece em WebView/Capacitor e foi configurada para reduzir o custo gráfico em dispositivos móveis.
+
+
+## Arquitetura híbrida V2
+
+A V2 utiliza uma arquitetura web híbrida baseada em capacidades reais do navegador e do dispositivo:
+
+- HTML5/CSS3/JavaScript como plataforma principal.
+- Three.js sobre WebGL para a cena 3D, com fallback de compatibilidade.
+- Camada `assets/platform.js` para detectar WebGL/WebGL2, disponibilidade de WebGPU, Web Workers, WebAssembly, IndexedDB, memória aproximada e núcleos lógicos.
+- Perfis de qualidade adaptativos (economia, equilibrado e alto), usados pelo renderizador 3D.
+- Capacitor 7 para empacotamento Android.
+
+WebGPU, WebAssembly, Workers e APIs de armazenamento são capacidades detectadas para permitir integrações futuras; não são declaradas como sistemas de jogo já implementados quando ainda não há módulo consumidor. Rust, C/C++ e Java/Kotlin só serão adicionados quando houver uma função concreta: Rust/C/C++ via WebAssembly para processamento medido como gargalo, e Java/Kotlin para integrações nativas Android específicas. Isso evita peso, dependências e manutenção sem benefício comprovado.
+
+A qualidade adaptativa limita DPR e taxa de quadros conforme recursos detectados. O perfil é uma estimativa inicial; o ajuste fino depende de testes em aparelhos reais.
