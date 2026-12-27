@@ -82,8 +82,9 @@ function render(){
  addCard(host,'📊 Relatório mensal','<p>Receita do período: '+money(e.revenue)+' · Despesas: '+money(e.expenses)+'</p><p>Energia acumulada: '+money(e.billAcc)+' · Lucro operacional/dia estimado: '+money(S.users*PR[S.price][2]-SAL()-daily)+'</p><small>Fechamento a cada 30 dias de jogo.</small>');
 }
 function dailyExpansion(){
- const e=S.exp,kw=Math.max(.2,(S.gpus*.38+e.servers*2.4+S.office*1.5)*(1-e.efficiency*.07-e.solar*.11));
- const bill=Math.round(kw*22),sales=S.users*PR[S.price][2],salary=SAL(),debtFee=e.debt?Math.ceil(e.debt*.002):0;
+ const e=S.exp, fallbackKw=Math.max(.2,(S.gpus*.38+e.servers*2.4+S.office*1.5)*(1-e.efficiency*.07-e.solar*.11));
+ const kw=Number.isFinite(e.rustKw)?e.rustKw:fallbackKw;
+ const bill=Number.isFinite(e.rustDailyBill)?Math.round(e.rustDailyBill):Math.round(kw*22),sales=S.users*PR[S.price][2],salary=SAL(),debtFee=e.debt?Math.ceil(e.debt*.002):0;
  e.billAcc+=bill;e.revenue+=sales;e.expenses+=bill+salary+debtFee;S.money=Math.max(0,S.money-bill-debtFee);
  e.staff.forEach(p=>{p.fatigue=Math.min(100,p.fatigue+2+(S.projects.length?2:0))});
  if(e.staff.some(p=>p.fatigue>=90)&&Math.random()<.18){S.energy=Math.max(0,S.energy-12);log('Burnout: a equipe reduziu o ritmo para se recuperar.')}
@@ -91,6 +92,10 @@ function dailyExpansion(){
  if(S.day%30===0){log('Fechamento mensal: receita '+money(e.revenue)+', despesas '+money(e.expenses)+', energia '+money(e.billAcc)+'.');modal('📊 Fechamento mensal','Receita: '+money(e.revenue)+' · Despesas: '+money(e.expenses)+' · Energia: '+money(e.billAcc));e.revenue=0;e.expenses=0;e.billAcc=0}
  if(e.challenge.day!==S.day){const kind=Math.random()<.5?'players':'release';e.challenge={day:S.day,kind,target:kind==='players'?Math.max(1000,Math.ceil(S.users*1.15)):S.released+1,reward:500+S.day*20,done:false}}
  e.lastOffline=Date.now();
+ if(window.StoneStarHybrid?.simulateDay){
+  window.StoneStarHybrid.simulateDay({gpus:S.gpus,servers:e.servers,office:S.office,efficiency:e.efficiency,solar:e.solar,pricePerKw:22,fatigue:e.staff.map(p=>p.fatigue),targetFps:window.StoneStarPlatform?.quality?.fps||30})
+   .then(result=>{if(result){e.rustKw=result.kw;e.rustDailyBill=result.dailyBill;e.rustAverageFatigue=result.averageFatigue;}});
+ }
 }
 function buildProjectControls(){
  const form=$x('projV')?.querySelector('.card');if(!form)return;
