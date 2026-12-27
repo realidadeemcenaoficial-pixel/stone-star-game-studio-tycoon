@@ -26,14 +26,14 @@ O modo 3D da versão web carrega Three.js por CDN e precisa de conexão com a in
 3. Selecione a branch `main` e a pasta `/ (root)`.
 4. Salve e aguarde a publicação.
 
-## Gerar APK Android de teste
+## Gerar APK Android V2
 
 1. Abra **Actions**.
-2. Selecione **Gerar APK Android**.
+2. Selecione **StoneStar Game Studio Tycoon V2 - APK Release**.
 3. Toque em **Run workflow**.
-4. Quando terminar, baixe o artefato `stone-star-apk` e extraia o arquivo `app-debug.apk`.
+4. Quando terminar, baixe o artefato `StoneStar-Game-Studio-Tycoon-V2` e extraia o arquivo `app-debug.apk`.
 
-O workflow gera uma compilação **debug** para testes, não um APK de release assinado para publicação em lojas.
+O workflow gera um APK Android na variante **Release**, com `versionName 2.0`, `versionCode 2` e o mesmo `applicationId` da versão anterior. A assinatura de instalação usa a chave debug automática do ambiente de compilação; para atualizações contínuas no mesmo aparelho e publicação em loja, configure uma chave de assinatura privada persistente.
 
 ## Código aberto
 
@@ -42,3 +42,8 @@ Projeto disponibilizado sob a licença MIT. Consulte [LICENSE](LICENSE). Sugest�
 ## Estado do projeto
 
 Projeto independente em desenvolvimento. Compatibilidade e desempenho podem variar conforme o navegador e o dispositivo.
+
+
+## Versão V2
+
+A V2 adiciona o modo Cidade em tela imersiva, joystick analógico virtual, câmera orbital por toque, gerenciamento de andares e módulos de expansão empresarial. A renderização Three.js permanece em WebView/Capacitor e foi configurada para reduzir o custo gráfico em dispositivos móveis.
