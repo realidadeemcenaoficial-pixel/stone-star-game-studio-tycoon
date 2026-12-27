@@ -62,3 +62,17 @@ A V2 utiliza uma arquitetura web híbrida baseada em capacidades reais do navega
 WebGPU, WebAssembly, Workers e APIs de armazenamento são capacidades detectadas para permitir integrações futuras; não são declaradas como sistemas de jogo já implementados quando ainda não há módulo consumidor. Rust, C/C++ e Java/Kotlin só serão adicionados quando houver uma função concreta: Rust/C/C++ via WebAssembly para processamento medido como gargalo, e Java/Kotlin para integrações nativas Android específicas. Isso evita peso, dependências e manutenção sem benefício comprovado.
 
 A qualidade adaptativa limita DPR e taxa de quadros conforme recursos detectados. O perfil é uma estimativa inicial; o ajuste fino depende de testes em aparelhos reais.
+
+
+## Núcleo híbrido V2 — etapa de integração
+
+- O núcleo `rust-engine/` é compilado para WebAssembly pelo workflow com `wasm-pack`.
+- `assets/simulation.worker.js` carrega o módulo WASM e executa estimativas de energia, fadiga média e orçamento de quadro fora da thread visual.
+- `assets/hybrid.js` cria o Worker, disponibiliza a ponte `StoneStarHybrid.simulateDay()` e exibe telemetria de FPS, memória JS quando o navegador expõe `performance.memory`, estado da bateria quando `navigator.getBattery()` está disponível, Worker, WASM e disponibilidade de WebGPU.
+- `assets/expansion.js` utiliza os resultados WASM recebidos para estimativas dos ciclos seguintes, mantendo cálculo JavaScript como fallback.
+
+Limitações conhecidas desta etapa:
+- A cena 3D existente continua renderizada pelo Three.js/WebGL. A presença de `navigator.gpu` é apenas detecção de capacidade; um backend WebGPU efetivo para a cena completa ainda requer migração do renderizador e testes em dispositivos compatíveis.
+- O painel mede FPS aproximado e heap JavaScript quando exposto. Navegadores Android podem ocultar métricas de memória e bloquear a Battery Status API; nenhum navegador web fornece medição confiável de consumo elétrico instantâneo do aparelho.
+- A interface de gerenciamento permanece em HTML/CSS 2D com efeitos de profundidade. A conversão integral de todos os painéis para elementos 3D não faz parte desta etapa.
+- O APK deve ser compilado no workflow e instalado/testado em aparelho físico. O pipeline configura assinatura de depuração para instalação de teste; não é uma assinatura de distribuição pela Play Store.
