@@ -33,6 +33,24 @@ body{padding:8px 8px 20px 72px}
 body{background:radial-gradient(circle at 50% -10%,#4b3a8f,#17132b 55%) fixed}h1,h2,.logo{text-shadow:3px 3px 0 #000a}.logo{font-size:28px;text-align:center;background:linear-gradient(#fff1b8,#ff9f1c);-webkit-background-clip:text;color:transparent;text-shadow:none}
 button{background:linear-gradient(#54489a,#342b60);box-shadow:inset 0 1px 0 #fff3}.gold{background:linear-gradient(#ffe29a,#f4a32a)}#now{background:linear-gradient(#2fae7a,#17694a)}.card{background:linear-gradient(160deg,#312860,#1d1838)}#office{border:3px solid var(--gold);box-shadow:0 0 28px #ffd16655}#tabs>button.on{background:var(--gold)}#tabs{overflow-y:auto;gap:5px}.keys>button{flex:1 1 20%;font-size:24px}
 textarea{width:100%}
+
+/* V2 — layout de gerenciamento e cidade imersiva */
+#empire{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:8px;margin-top:10px}
+#town{height:calc(100dvh - 72px);min-height:0;border-radius:0;flex:1;touch-action:none}
+#town canvas{width:100%;height:100%;display:block}
+.city-exit{position:fixed;z-index:25;top:calc(10px + env(safe-area-inset-top,0px));left:10px;background:#101c28dd;border:1px solid #8bd9ef;padding:9px 13px}
+#joystick{position:absolute;z-index:22;left:22px;bottom:24px;width:124px;height:124px;border-radius:50%;border:2px solid #d7f4ff88;background:#12253688;touch-action:none;display:grid;place-items:center;box-shadow:0 4px 20px #0007}
+#stick{width:48px;height:48px;border-radius:50%;background:linear-gradient(#dff8ff,#48b7d4);border:2px solid #fff;box-shadow:0 3px 10px #0008;transform:translate(0,0)}
+#cityHint{position:absolute;right:12px;bottom:22px;padding:8px 11px;border-radius:8px;background:#101c28bb;color:#fff;font-size:12px;pointer-events:none}
+#cityHelp,#cityV>#food{display:none}
+body.city-mode{padding:0!important;margin:0!important;max-width:none!important;overflow:hidden;background:#101923}
+body.city-mode #brand,body.city-mode #stats,body.city-mode #speed,body.city-mode #tabs,body.city-mode #officeV,body.city-mode #teamV,body.city-mode #projV,body.city-mode #labV,body.city-mode #muralV,body.city-mode #ownV,body.city-mode>#game>.row,body.city-mode>#game>.card{display:none!important}
+body.city-mode #game{display:block!important;position:fixed;inset:0;width:100%;height:100dvh;max-width:none;margin:0;padding:0}
+body.city-mode #cityV:not(.hide){display:flex!important;position:fixed;inset:0;z-index:20;width:100%;height:100dvh;margin:0;padding:0;background:#101923;flex-direction:column}
+body.city-mode #town{width:100%;height:100%;min-height:0;flex:1}
+body.city-mode #near{top:calc(12px + env(safe-area-inset-top,0px));left:145px;max-width:55%;background:#101c28dd;color:white}
+@media(max-width:600px){#joystick{width:112px;height:112px;left:16px;bottom:18px}#stick{width:44px;height:44px}#cityHint{font-size:10px;max-width:42%;text-align:center}#empire{grid-template-columns:1fr}}
+
 </style>
 </head>
 <body>
@@ -50,7 +68,7 @@ textarea{width:100%}
 <div id="stats"></div><div class="row" id="speed"><button data-s="0" class="gold">⏸</button><button data-s="1">▶ 1x</button><button data-s="2">⏩ 2x</button></div>
 <div class="row" id="tabs"><button class="on" data-t="officeV">🏠<br>Estúdio</button><button data-t="teamV">👥<br>Equipe</button><button data-t="projV">🎮<br>Jogos</button><button data-t="labV">🧪<br>Lab</button><button data-t="cityV">🌆<br>Cidade</button><button data-t="muralV">🏆<br>Mural</button><button data-t="ownV" id="ownTab" class="hide">👑<br>Dono</button></div>
 <div id="officeV"><canvas id="office" width="480" height="350"></canvas><div class="card" id="prog"></div><div class="row"><button id="now"></button></div><div class="card" id="goal"></div></div>
-<div id="teamV" class="hide"><h2>Sua equipe e estrutura</h2><div class="row" id="actions"></div></div>
+<div id="teamV" class="hide"><h2>Sua equipe e estrutura</h2><div class="row" id="actions"></div><div id="empire"></div></div>
 <div id="projV" class="hide">
 <div class="card"><h2>Criar novo jogo</h2><p id="trend"></p>
 <input id="gname" maxlength="30" placeholder="Nome do seu jogo"><select id="genre"></select>
@@ -58,8 +76,7 @@ textarea{width:100%}
 <div class="row"><button class="gold" id="start">Iniciar desenvolvimento</button></div></div>
 <div id="projects"></div></div>
 <div id="labV" class="hide"><h2>Laboratório de jogos</h2><div id="lab"></div></div>
-<div id="cityV" class="hide"><div id="town"><div id="near"></div><div class="pad"><span></span><button data-m="0,-1">▲</button><span></span><button data-m="-1,0">◀</button><button data-m="0,1">▼</button><button data-m="1,0">▶</button></div></div>
-<p>Pegue as moedas douradas. Lanches são na lanchonete roxa e café no prédio laranja.</p><div class="row" id="food"></div></div>
+<div id="cityV" class="hide"><button id="cityExit" class="city-exit">← Voltar ao estúdio</button><div id="town"><div id="near">Explore a cidade</div><div id="joystick" aria-label="Controle analógico"><div id="stick"></div></div><div id="cityHint">Arraste a tela para girar a câmera</div></div><p id="cityHelp">Use o analógico para caminhar. Arraste a área da cidade para olhar ao redor. WASD também funciona com teclado.</p><div class="row" id="food"></div></div>
 <div id="muralV" class="hide"><h2>Mural dos campeões</h2><div id="mural"></div></div>
 <div id="ownV" class="hide"><h2>Painel do dono</h2><div id="own"></div></div>
 <div class="row"><button class="gold" id="next">⏭ Próximo dia</button><button id="job">🛠 Fazer um bico</button></div>
@@ -149,7 +166,7 @@ $('job').onclick=()=>{if(S.energy<15)return toast('Sem energia. Avance o dia ou 
 function show(){$('setup').classList.add('hide');$('game').classList.remove('hide');update()}
 $('sell').onclick=()=>{S.company=$('company').value.trim()||'Stone Star';S.started=true;S.diff=+$('diff').value;S.money=DF[S.diff].m;log('Você vendeu o carro e fundou '+S.company+'.');S.employees=1;S.gpus=1;S.me=$('me').value.trim()||'Você';beep();show();offer()};
 $('genre').innerHTML=GEN.map(g=>'<option>'+g+'</option>').join('');
-document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{const t=b.dataset.t;if(t==='cityV'&&!S.employees)return toast('Contrate um dev para cuidar do estúdio');view=t;document.querySelectorAll('[data-t]').forEach(e=>e.classList.toggle('on',e===b));['officeV','teamV','projV','labV','cityV','muralV','ownV'].forEach(v=>$(v).classList.toggle('hide',v!==t));if(t==='cityV')town();beep()});
+document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{const t=b.dataset.t;if(t==='cityV'&&!S.employees)return toast('Contrate um dev para cuidar do estúdio');view=t;document.body.classList.toggle('city-mode',t==='cityV');document.querySelectorAll('[data-t]').forEach(e=>e.classList.toggle('on',e===b));['officeV','teamV','projV','labV','cityV','muralV','ownV'].forEach(v=>$(v).classList.toggle('hide',v!==t));if(t==='cityV'){town();if(document.documentElement.requestFullscreen)document.documentElement.requestFullscreen().catch(()=>{});}else if(document.fullscreenElement&&document.exitFullscreen)document.exitFullscreen().catch(()=>{});beep()});
 const x=$('office').getContext('2d'),R=(c,a,b,w,h)=>{x.fillStyle=c;x.fillRect(a,b,w,h)};
 const P=(i,j,z=0)=>[240+(i-j)*28,112+(i+j)*14-z];
 function poly(c,a){x.fillStyle=c;x.beginPath();a.forEach((p,k)=>k?x.lineTo(...p):x.moveTo(...p));x.fill()}
@@ -171,7 +188,7 @@ function office(t){requestAnimationFrame(office);if(view!=='officeV'||!S.started
  x.font='bold 13px monospace';x.textAlign='center';tags.forEach(([n,q,k])=>{x.fillStyle='#000a';x.fillText(n,q[0]+1,q[1]+1);x.fillStyle=k?'#fff':'#ffd166';x.fillText(n,...q)});x.textAlign='left';
  for(let s=1;s<16;s++)for(const q of [P(0,s/2,88-s%2*4),P(s/2,0,88-s%2*4)])R(['#ff5d73','#ffd166','#6ee7b7','#7cc6fe'][(s+Math.floor(t/400))%4],q[0]-2,q[1],5,6);
  const c=P(4+Math.sin(t/2500)*3,7.9);R('#222',c[0]-9,c[1]-10,18,9);R('#222',c[0]+5,c[1]-18,10,10);R('#222',c[0]-13,c[1]-19,4,11);R('#6ee7b7',c[0]+8,c[1]-15,2,2)}
-let near='rua',sc,cam,ren,me,limbs=[],coins=[],npcs=[],mv=[0,0],keys={},last=0;
+let near='rua',sc,cam,ren,me,limbs=[],coins=[],npcs=[],mv=[0,0],keys={},last=0,camYaw=0,camPitch=.38,dragLook=false,lastPX=0,lastPY=0,joyPointer=null;
 const SPOTS=[[-13,-12,'MERCADO',0xd9825b,'mercado'],[13,-12,'SEU LAB',0x5b8bd9,'estudio'],[-13,13,'CASAS',0xc9a45c,'casas'],[13,13,'LANCHONETE',0xa86fc4,'lanche'],[0,24,'CAFÉ',0xe8943a,'cafe']];
 function box(w,h,d,c,a,b,z,p=sc){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshLambertMaterial({color:c}));m.position.set(a,b,z);p.add(m);return m}
 function person(c){const g=new THREE.Group();box(.55,.75,.3,c,0,1.05,0,g);box(.36,.38,.34,0xe0ad83,0,1.63,0,g);box(.38,.12,.36,0x38291f,0,1.86,0,g);g.limbs=[];
@@ -179,7 +196,7 @@ function person(c){const g=new THREE.Group();box(.55,.75,.3,c,0,1.05,0,g);box(.3
 function sign(text,a,y,z){const c=document.createElement('canvas');c.width=256;c.height=64;const k=c.getContext('2d');k.fillStyle='#17132b';k.fillRect(0,0,256,64);k.fillStyle='#ffd166';k.font='bold 30px sans-serif';k.textAlign='center';k.fillText(text,128,43);const s=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c)}));s.position.set(a,y,z);s.scale.set(5,1.25,1);sc.add(s)}
 function town(){if(ren)return;if(!window.THREE){$('near').textContent='O 3D não carregou. Verifique a conexão.';return}
  sc=new THREE.Scene();sc.background=new THREE.Color(0x9bd4e4);sc.fog=new THREE.Fog(0x9bd4e4,25,65);cam=new THREE.PerspectiveCamera(60,1,.1,100);
- try{ren=new THREE.WebGLRenderer({powerPreference:'low-power'})}catch(e){$('near').textContent='Este aparelho não abriu o 3D.';return}
+ try{ren=new THREE.WebGLRenderer({powerPreference:'low-power',antialias:false,alpha:false});ren.setPixelRatio(Math.min(window.devicePixelRatio||1,1.25));ren.shadowMap.enabled=false}catch(e){$('near').textContent='Este aparelho não abriu o 3D.';return}
  $('town').prepend(ren.domElement);sc.add(new THREE.HemisphereLight(0xffffff,0x61735b,2.4));
  box(80,.2,80,0x7bbf6a,0,-.12,0);box(7,.03,70,0x5d6675,0,.01,0);box(70,.03,7,0x5d6675,0,.02,0);
  for(let i=-30;i<=30;i+=5){box(.16,.04,1.8,0xffe28a,0,.05,i);box(1.8,.04,.16,0xffe28a,i,.06,0)}
@@ -198,9 +215,23 @@ function walk(now){requestAnimationFrame(walk);const dt=Math.min((now-last)/1000
  npcs.forEach((q,i)=>{const t=now/3000+q.off,d=i<2?1:-1;q.position.set(i%2?Math.sin(t)*18:d*4.2,0,i%2?d*4.2:Math.sin(t)*18);q.rotation.y=(i%2?Math.PI/2:0)+(Math.cos(t)<0?Math.PI:0);swing(q,Math.sin(now/150+i)*.5)});
  coins.forEach(c=>{c.rotation.z+=dt*3;if(c.visible&&Math.hypot(c.position.x-me.position.x,c.position.z-me.position.z)<1){c.visible=false;S.money+=25;beep(990);toast('🪙 +$ 25');update()}});
  const s=SPOTS.find(s=>Math.abs(me.position.x-s[0])<6&&Math.abs(me.position.z-s[1])<5);near=s?s[4]:'rua';$('near').textContent=s?'📍 '+s[2]:'Explore a cidade';
- cam.position.lerp(new THREE.Vector3(me.position.x,6,me.position.z+9),.08);cam.lookAt(me.position.x,1,me.position.z);ren.render(sc,cam)}
-document.querySelectorAll('[data-m]').forEach(b=>{b.onpointerdown=e=>{e.preventDefault();b.setPointerCapture(e.pointerId);mv=b.dataset.m.split(',').map(Number)};b.onpointerup=b.onpointercancel=b.onlostpointercapture=()=>mv=[0,0]});
-onkeydown=e=>keys[e.key]=true;onkeyup=e=>keys[e.key]=false;
+ const distance=9,cp=Math.max(-.15,Math.min(1.05,camPitch)),horizontal=Math.cos(cp)*distance;const targetCam=new THREE.Vector3(me.position.x+Math.sin(camYaw)*horizontal,1.4+Math.sin(cp)*distance,me.position.z+Math.cos(camYaw)*horizontal);cam.position.lerp(targetCam,.12);cam.lookAt(me.position.x,1.2,me.position.z);ren.render(sc,cam)}
+const joystick=$('joystick'),stick=$('stick');
+if(joystick&&stick){
+ const resetJoy=()=>{mv=[0,0];joyPointer=null;stick.style.transform='translate(0px,0px)'};
+ joystick.addEventListener('pointerdown',e=>{e.preventDefault();joyPointer=e.pointerId;joystick.setPointerCapture(e.pointerId);moveJoy(e)});
+ joystick.addEventListener('pointermove',e=>{if(e.pointerId===joyPointer)moveJoy(e)});
+ joystick.addEventListener('pointerup',resetJoy);joystick.addEventListener('pointercancel',resetJoy);joystick.addEventListener('lostpointercapture',resetJoy);
+ function moveJoy(e){const r=joystick.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,dx=e.clientX-cx,dy=e.clientY-cy,max=r.width*.34,len=Math.hypot(dx,dy)||1,k=Math.min(1,max/len),x=dx*k,y=dy*k;mv=[x/max,-y/max];stick.style.transform='translate('+x+'px,'+y+'px)'}
+}
+const lookSurface=$('town');
+lookSurface.addEventListener('pointerdown',e=>{if(e.target.closest('#joystick')||e.target.closest('#cityExit'))return;dragLook=true;lastPX=e.clientX;lastPY=e.clientY;lookSurface.setPointerCapture(e.pointerId)});
+lookSurface.addEventListener('pointermove',e=>{if(!dragLook)return;const dx=e.clientX-lastPX,dy=e.clientY-lastPY;lastPX=e.clientX;lastPY=e.clientY;camYaw-=dx*.006;camPitch=Math.max(-.15,Math.min(1.05,camPitch+dy*.004)});
+['pointerup','pointercancel','lostpointercapture'].forEach(n=>lookSurface.addEventListener(n,()=>dragLook=false));
+$('cityExit').onclick=()=>{document.body.classList.remove('city-mode');view='officeV';$('cityV').classList.add('hide');$('officeV').classList.remove('hide');document.querySelectorAll('[data-t]').forEach(b=>b.classList.toggle('on',b.dataset.t==='officeV'));if(document.fullscreenElement&&document.exitFullscreen)document.exitFullscreen().catch(()=>{});};
+onkeydown=e=>keys[e.key.toLowerCase()]=true;onkeyup=e=>keys[e.key.toLowerCase()]=false;
+window.addEventListener('resize',()=>{if(ren&&cam&&view==='cityV'){const w=$('town').clientWidth,h=$('town').clientHeight;ren.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}});
+
 function offer(){modal('🚪 Tem gente na porta!','Bia (artista) e Leo (programador): “A gente adora ajudar quem está começando. Trabalhamos de graça e trazemos nossos notebooks.”');
  $('ok').textContent='Aceitar a ajuda dos dois';$('alt').textContent='Agora não';$('alt').classList.remove('hide');$('alt').onclick=close;
  $('ok').onclick=()=>{S.vol=2;S.employees+=2;S.gpus+=2;log('Bia e Leo entraram na equipe de graça.');close();party();update()}}
