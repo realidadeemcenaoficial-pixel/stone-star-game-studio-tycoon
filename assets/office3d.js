@@ -7,6 +7,8 @@
  const host=document.getElementById('office3d');
  if(!host || !window.THREE) return;
  const T=window.THREE;
+ const platform=window.StoneStarPlatform||{quality:{dpr:1,fps:30},capabilities:{}};
+ const frameInterval=1000/Math.max(20,Math.min(45,Number(platform.quality.fps)||30));
  let renderer,scene,camera,root,raf=0,lastFrame=0,dirty=true;
  let orbit=0.72,tilt=0.82,distance=17,drag=null;
  const workers=[],stations=[];
@@ -105,7 +107,7 @@
   positionCamera();
   if(!renderer){
    renderer=new T.WebGLRenderer({antialias:false,alpha:false,powerPreference:'low-power',stencil:false,depth:true});
-   renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1));
+   renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,Number(platform.quality.dpr)||1));
    renderer.outputColorSpace=T.SRGBColorSpace;
    renderer.setClearColor(0x15283b,1);
    renderer.domElement.setAttribute('aria-label','Cena tridimensional do escritório Stone Star');
@@ -129,24 +131,25 @@
  }
  function sync(){
   if(!root)return;
-  const count=Math.min(workers.length,Math.max(1,Number(S.employees)||1));
-  workers.forEach((w,i)=>{w.visible=i<count});
-  const pcs=Math.max(1,Math.min(stations.length,Number(S.gpus)||1));
+  const count=Math.min(workers.length,Math.max(0,Number(S.employees)||0));
+  workers.forEach((w,i)=>{w.visible=i<count;if(i<stations.length){const desk=stations[i];w.position.set(desk.position.x,0,desk.position.z+.78);w.rotation.y=Math.PI;}});
+  const pcs=Math.min(stations.length,Math.max(0,Number(S.computers)||0));
   stations.forEach((s,i)=>{s.visible=i<pcs});
   const level=Math.max(0,Math.min(3,Number(S.office)||0));
   const palettes=[0x9b9a8d,0x9bb3c0,0x8b9f9b,0x777fa8];
-  root.children[1].material=material('floorLevel'+level,palettes[level]);
+  const floor=root.children.find(o=>o.isMesh&&Math.abs(o.position.y+.22)<.001);if(floor)floor.material=material('floorLevel'+level,palettes[level]);
   dirty=true;
  }
  function active(){return !document.hidden&&!document.body.classList.contains('city-mode')&&!host.closest('.hide')&&getComputedStyle(host).display!=='none'}
  function frame(now){
   raf=0;if(!active())return;
-  if(now-lastFrame>=33){
+  if(now-lastFrame>=frameInterval){
    const t=now/1000;
    workers.forEach(w=>{
     if(!w.visible)return;
     const p=w.userData.phase,arm=Math.sin(t*1.8+p)*.12;
-    w.userData.armL.rotation.x=arm;w.userData.armR.rotation.x=-arm;
+    w.userData.armL.rotation.z=arm;w.userData.armR.rotation.z=-arm;
+    w.userData.legL.rotation.x=Math.sin(t*1.8+p)*.06;w.userData.legR.rotation.x=-Math.sin(t*1.8+p)*.06;
     w.position.y=Math.abs(Math.sin(t*1.5+p))*.025;
    });
    if(dirty){resize();dirty=false}
