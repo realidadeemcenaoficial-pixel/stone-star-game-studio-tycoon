@@ -9,7 +9,6 @@ coverage/
 # Rust
 target/
 **/target/
-Cargo.lock
 
 # Android / Gradle
 .gradle/
