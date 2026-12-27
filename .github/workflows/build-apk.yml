@@ -32,6 +32,7 @@ jobs:
 
       - name: Validar e compilar nucleo Rust/WASM V2
         run: |
+          mkdir -p www/wasm
           cargo test --manifest-path rust-engine/Cargo.toml
           wasm-pack build rust-engine --target web --release --out-dir ../www/wasm
 
@@ -41,7 +42,7 @@ jobs:
           node --check assets/platform.js
           node --check assets/office3d.js
           node --check assets/hybrid.js
-          node --check assets/simulation.worker.js
+          node --input-type=module --check < assets/simulation.worker.js
           python3 - <<'PY'
           import re
           from pathlib import Path
