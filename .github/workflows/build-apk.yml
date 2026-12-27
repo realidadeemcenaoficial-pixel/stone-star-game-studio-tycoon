@@ -22,11 +22,26 @@ jobs:
           distribution: temurin
           java-version: 21
 
+      - name: Configurar Rust e WebAssembly V2
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+
+      - name: Instalar wasm-pack V2
+        run: cargo install wasm-pack --locked
+
+      - name: Validar e compilar nucleo Rust/WASM V2
+        run: |
+          cargo test --manifest-path rust-engine/Cargo.toml
+          wasm-pack build rust-engine --target web --release --out-dir ../www/wasm
+
       - name: Validar JavaScript V2
         run: |
           node --check assets/expansion.js
           node --check assets/platform.js
           node --check assets/office3d.js
+          node --check assets/hybrid.js
+          node --check assets/simulation.worker.js
           python3 - <<'PY'
           import re
           from pathlib import Path
