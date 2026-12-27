@@ -164,11 +164,11 @@
  host.addEventListener('wheel',e=>{e.preventDefault();distance=Math.max(13,Math.min(23,distance+e.deltaY*.012));positionCamera();dirty=true},{passive:false});
  const observer=new MutationObserver(()=>{if(active())wake()});
  observer.observe(document.getElementById('officeV'),{attributes:true,attributeFilter:['class']});
+ observer.observe(document.getElementById('game'),{attributes:true,attributeFilter:['class']});
  observer.observe(document.body,{attributes:true,attributeFilter:['class']});
  window.addEventListener('resize',()=>{dirty=true;if(active())wake()},{passive:true});
  document.addEventListener('visibilitychange',()=>{if(active())wake()});
- const oldUpdate=window.update;
- // O update do jogo é uma declaração global; o observador de estado também cobre alterações no DOM.
+ // O observador de estado acompanha atualizações do HUD sem manter um loop ativo fora do Estúdio.
  const statsObserver=new MutationObserver(()=>{sync()});
  const stats=document.getElementById('stats');if(stats)statsObserver.observe(stats,{childList:true,subtree:true,characterData:true});
  wake();
