@@ -208,7 +208,7 @@ function town(){if(ren)return;if(!window.THREE){$('near').textContent='O 3D não
 const hit=(a,z)=>SPOTS.some(s=>Math.abs(a-s[0])<4.4&&Math.abs(z-s[1])<3.4);
 function swing(p,a){p.limbs.forEach((l,i)=>l.rotation.x=(i%2?-a:a))}
 function walk(now){requestAnimationFrame(walk);const dt=Math.min((now-last)/1000||0,.05);last=now;if(view!=='cityV')return;
- const w=$('town').clientWidth,h=$('town').clientHeight;if(ren.domElement.width!==w){ren.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
+ const w=$('town').clientWidth,h=$('town').clientHeight;if(ren.domElement.clientWidth!==w||ren.domElement.clientHeight!==h){ren.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
  let a=mv[0]+!!(keys.ArrowRight||keys.d)-!!(keys.ArrowLeft||keys.a),z=mv[1]+!!(keys.ArrowDown||keys.s)-!!(keys.ArrowUp||keys.w);const n=Math.hypot(a,z);
  if(n){const p=me.position,nx=Math.max(-32,Math.min(32,p.x+a/n*6*dt)),nz=Math.max(-32,Math.min(32,p.z+z/n*6*dt));if(!hit(nx,p.z))p.x=nx;if(!hit(p.x,nz))p.z=nz;me.rotation.y=Math.atan2(a,z)}
  swing(me,n?Math.sin(now/90)*.7:0);
