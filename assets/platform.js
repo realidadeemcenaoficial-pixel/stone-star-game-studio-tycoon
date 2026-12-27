@@ -9,7 +9,7 @@
  const memory=Number(nav.deviceMemory)||4;
  const cores=Number(nav.hardwareConcurrency)||4;
  const mobile=/Android|iPhone|iPad|Mobile/i.test(nav.userAgent||'');
- const reduced=!!(matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
+ const reduced=!!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches);
  const profile=memory<=2||cores<=4?'economia':memory<=4||cores<=6?'equilibrado':'alto';
  const quality={
   economy:{dpr:0.75,fps:24,shadows:false,particles:0,far:22},
@@ -20,7 +20,7 @@
  const api={
   version:'2.0',
   capabilities:{
-   webgl:!!gl,webgl2:!!(gl&&gl instanceof WebGL2RenderingContext),
+   webgl:!!gl,webgl2:!!(gl&&typeof WebGL2RenderingContext!=='undefined'&&gl instanceof WebGL2RenderingContext),
    webgpu:!!nav.gpu,workers:typeof Worker!=='undefined',
    wasm:typeof WebAssembly!=='undefined',indexedDB:!!window.indexedDB,
    audio:!!(window.AudioContext||window.webkitAudioContext),
