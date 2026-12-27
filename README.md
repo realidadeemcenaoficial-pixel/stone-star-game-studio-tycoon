@@ -25,7 +25,7 @@ Você começa com uma estrutura simples e um grande objetivo: construir um estú
 
 | Escritório 2D | Cidade e exploração 3D |
 |:---:|:---:|
-| ![Captura do escritório 2D](assets/screenshots/office-2d.png) | ![Captura da cidade 3D](assets/screenshots/city-3d.png) |
+| ![Captura do escritório 2D](assets/screenshots/office-2d.svg) | ![Captura da cidade 3D](assets/screenshots/city-3d.svg) |
 | *Adicionar captura real do escritório* | *Adicionar captura real da cidade* |
 
 **GIF de apresentação:** coloque um arquivo em `assets/screenshots/gameplay.gif` e substitua este bloco por `![Gameplay Stone Star](assets/screenshots/gameplay.gif)`.
