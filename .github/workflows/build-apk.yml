@@ -25,6 +25,7 @@ jobs:
       - name: Validar JavaScript V2
         run: |
           node --check assets/expansion.js
+          node --check assets/platform.js
           node --check assets/office3d.js
           python3 - <<'PY'
           import re
